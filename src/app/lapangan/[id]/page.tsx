@@ -48,7 +48,7 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
           <>
             <Image src={photo.src} alt={photo.alt} fill preload sizes="100vw" className="-z-20 object-cover object-[50%_65%]" />
             {/* Hijau tua di atas (link kembali) dan di bawah (judul) supaya teks putih tetap terbaca di atas foto. */}
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(6_78_59/0.8),rgb(6_78_59/0.25)_35%,rgb(6_78_59/0.85)_72%,#064e3b)]" />
+            <div className="absolute inset-0 -z-10 scrim-hero" />
           </>
         )}
         <div className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-2 pb-5 ${photo ? 'min-h-[236px] justify-between sm:min-h-[320px] sm:pb-7 lg:min-h-[280px]' : ''}`}>

@@ -15,7 +15,7 @@ export default function Beranda() {
     <main className="flex-1">
       <section className="relative overflow-hidden bg-primary-dark text-white">
         <CourtLines className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-[320px] w-[min(900px,180%)] -translate-x-0 text-white/[0.08] max-sm:left-1/2 max-sm:-translate-x-1/2" />
-        <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:pt-12 sm:pb-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-14 lg:pb-28">
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:pt-12 sm:pb-24 lg:pt-14 lg:pb-28 xl:flex xl:items-end xl:justify-between xl:gap-10">
           <div>
             <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[56px]">
               Mau main jam berapa?
@@ -24,8 +24,8 @@ export default function Beranda() {
               <Today />
             </Suspense>
           </div>
-          {/* Aturan main, ringkas: di laptop mengisi sisi kanan hero, di HP disembunyikan supaya jadwal cepat terlihat. */}
-          <ul className="mt-6 hidden shrink-0 gap-x-8 gap-y-3 text-sm text-white/80 lg:mt-0 lg:grid lg:grid-cols-[auto_auto]">
+          {/* Aturan main, ringkas: di layar lebar mengisi sisi kanan hero, di HP dan laptop kecil disembunyikan supaya jadwal cepat terlihat. */}
+          <ul className="mt-6 hidden shrink-0 gap-x-8 gap-y-3 text-sm text-white/80 xl:mt-0 xl:grid xl:grid-cols-[auto_auto]">
             <Fact icon={Clock}>Buka 08.00–23.00 WIB</Fact>
             <Fact icon={Moon}>Harga malam mulai 17.00</Fact>
             <Fact icon={CalendarDays}>Pesan sampai 14 hari ke depan</Fact>
@@ -87,7 +87,7 @@ async function CourtList() {
         return (
         <li
           key={court.id}
-          className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_10px_30px_-18px_rgb(6_78_59/0.35)] sm:flex lg:flex-col"
+          className="overflow-hidden rounded-[14px] border border-line bg-white shadow-card sm:flex lg:flex-col"
         >
           {photo && (
             <Link

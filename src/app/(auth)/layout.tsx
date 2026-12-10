@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       />
       {/* Hijau tua dari atas dan bawah supaya foto tetap terasa, tapi kartu putih yang memimpin. */}
       <div
-        className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(6_78_59/0.88),rgb(6_78_59/0.45)_45%,rgb(6_78_59/0.9))]"
+        className="absolute inset-0 -z-10 scrim-auth"
         aria-hidden
       />
       {children}

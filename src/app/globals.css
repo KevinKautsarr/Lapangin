@@ -26,6 +26,12 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Bayangan berwarna hijau tua, bukan abu-abu. */
+  --shadow-card: 0 10px 30px -18px color-mix(in oklab, var(--color-primary-dark) 35%, transparent);
+  --shadow-panel: 0 14px 40px -24px color-mix(in oklab, var(--color-primary-dark) 45%, transparent);
+  --shadow-raised: 0 30px 60px -28px color-mix(in oklab, color-mix(in oklab, var(--color-primary-dark) 60%, black) 75%, transparent);
+  --shadow-bar: 0 -6px 20px -12px color-mix(in oklab, var(--color-ink) 25%, transparent);
 }
 
 @keyframes fade-up {
@@ -84,6 +90,26 @@ a {
 * {
   scrollbar-color: #cbd5e1 transparent;
   scrollbar-width: thin;
+}
+
+/* Scrim foto: hijau tua transparan supaya teks putih terbaca di atas foto lapangan. */
+@utility scrim-hero {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-primary-dark) 80%, transparent),
+    color-mix(in oklab, var(--color-primary-dark) 25%, transparent) 35%,
+    color-mix(in oklab, var(--color-primary-dark) 85%, transparent) 72%,
+    var(--color-primary-dark)
+  );
+}
+
+@utility scrim-auth {
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-primary-dark) 88%, transparent),
+    color-mix(in oklab, var(--color-primary-dark) 45%, transparent) 45%,
+    color-mix(in oklab, var(--color-primary-dark) 90%, transparent)
+  );
 }
 
 /* Gerak (geser, skala) dimatikan per elemen dengan varian motion-reduce:; perubahan warna tetap. */

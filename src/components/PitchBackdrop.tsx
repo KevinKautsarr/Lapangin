@@ -10,7 +10,7 @@ export function PitchBackdrop() {
       style={{
         // Garis potongan rumput: pita selebar 120px, bergantian sangat tipis.
         backgroundImage:
-          'repeating-linear-gradient(90deg, rgb(5 150 105 / 0.035) 0 120px, transparent 120px 240px)',
+          'repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 3.5%, transparent) 0 120px, transparent 120px 240px)',
         maskImage: 'linear-gradient(to bottom, black, black 70%, transparent)',
       }}
     >

@@ -165,7 +165,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
       <form
         action={action}
         aria-label="Ringkasan pesanan"
-        className="bg-white max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:border-line max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-[0_-6px_20px_-12px_rgb(15_23_42/0.25)] lg:sticky lg:top-6 lg:mt-5 lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-line lg:shadow-[0_14px_40px_-24px_rgb(6_78_59/0.45)]"
+        className="bg-white max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:border-line max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-bar lg:sticky lg:top-6 lg:mt-5 lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-line lg:shadow-panel"
       >
         <div className="hidden border-b border-line bg-page px-5 py-4 lg:block">
           <h2 className="font-bold text-ink">Pesananmu</h2>
