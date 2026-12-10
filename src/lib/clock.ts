@@ -1,4 +1,8 @@
-/** Waktu sekarang untuk Server Component yang sudah dinamis (setelah `await connection()`). */
-export function serverNow(): number {
+import 'server-only';
+import { connection } from 'next/server';
+
+/** Waktu sekarang untuk Server Component. Menandai render sebagai dinamis lebih dulu. */
+export async function serverNow(): Promise<number> {
+  await connection();
   return Date.now();
 }

@@ -47,7 +47,8 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
     : [];
   const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price;
   const isOwner = profile?.id === b.user_id;
-  const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > serverNow();
+  const now = await serverNow();
+  const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > now;
 
   return (
     <>

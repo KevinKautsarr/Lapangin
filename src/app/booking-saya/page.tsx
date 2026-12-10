@@ -30,7 +30,7 @@ async function Lists() {
   if (!profile) redirect('/masuk?next=/booking-saya');
   await expireStale();
   const all = await getMyBookings(profile.id);
-  const now = serverNow();
+  const now = await serverNow();
   const upcoming = all
     .filter((b) => Date.parse(b.end_at) > now && (b.status === 'lunas' || b.status === 'menunggu_bayar'))
     .reverse();
