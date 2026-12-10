@@ -67,6 +67,11 @@ body {
   border-radius: 6px;
 }
 
+/* Target tautan "Lewati ke konten": fokus pindah ke sini, tapi tanpa cincin di seluruh halaman. */
+#konten:focus-visible {
+  outline: none;
+}
+
 /* Di area hijau tua, cincin hijau hampir tak terlihat (2.6:1); lime 8:1. */
 .bg-primary-dark :focus-visible {
   outline-color: var(--color-lime);
