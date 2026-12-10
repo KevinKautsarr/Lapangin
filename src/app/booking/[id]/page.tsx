@@ -1,0 +1,127 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { connection } from 'next/server';
+import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react';
+import { expireStale, getBooking } from '@/lib/data';
+import { getCurrentProfile } from '@/lib/supabase/server';
+import { pricePerHour } from '@/lib/booking/pricing';
+import { wibDateString, wibHour } from '@/lib/booking/time';
+import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
+import { StatusBadge } from '@/components/StatusBadge';
+import { btnQuiet, panel } from '@/components/styles';
+import { Countdown } from './Countdown';
+import { BookingActions } from './BookingActions';
+
+export default function BookingPage(props: PageProps<'/booking/[id]'>) {
+  return (
+    <main className="mx-auto w-full max-w-lg flex-1 px-4 py-6 sm:py-10">
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-[14px] bg-line/50" aria-hidden />}>
+        <Detail {...props} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Detail({ params }: PageProps<'/booking/[id]'>) {
+  await connection();
+  const { id } = await params;
+  await expireStale();
+  const [b, profile] = await Promise.all([getBooking(id), getCurrentProfile()]);
+
+  if (!b) {
+    return (
+      <div className={`${panel} p-6 text-center`}>
+        <h1 className="text-xl font-bold text-ink">Booking tidak ditemukan</h1>
+        <p className="mt-1 text-ink-soft">Mungkin linknya salah, atau booking ini milik akun lain.</p>
+        <Link href="/" className={`${btnQuiet} mt-5`}>Cari jadwal kosong</Link>
+      </div>
+    );
+  }
+
+  const start = new Date(b.start_at);
+  const hours = Math.round((Date.parse(b.end_at) - start.getTime()) / 3_600_000);
+  const firstHour = wibHour(start);
+  const rows = b.courts
+    ? Array.from({ length: hours }, (_, i) => ({ h: firstHour + i, p: pricePerHour(b.courts!, firstHour + i) }))
+    : [];
+  const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price;
+  const isOwner = profile?.id === b.user_id;
+  const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > Date.now();
+
+  return (
+    <>
+      <Link href={isOwner ? '/booking-saya' : '/pengelola'} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-ink-soft hover:text-ink">
+        <ArrowLeft className="size-4" aria-hidden /> {isOwner ? 'Booking saya' : 'Dasbor'}
+      </Link>
+
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-ink">
+          {b.status === 'lunas' ? 'Booking lunas' : waiting ? 'Selesaikan pembayaran' : 'Detail booking'}
+        </h1>
+        <StatusBadge status={b.status} />
+      </div>
+
+      {waiting && (
+        <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] bg-wait px-4 py-3 text-wait-ink">
+          <p className="text-sm font-semibold">Jam ini ditahan untukmu selama</p>
+          <p className="text-2xl font-extrabold"><Countdown until={b.expires_at} /></p>
+        </div>
+      )}
+
+      <section className={`${panel} mt-4`}>
+        <dl className="divide-y divide-line">
+          <Row icon={MapPin} label="Lapangan" value={b.courts?.name ?? '—'} />
+          <Row icon={CalendarDays} label="Tanggal" value={formatTanggal(b.start_at)} />
+          <Row icon={Clock} label="Jam" value={`${formatJam(b.start_at)}–${formatJam(b.end_at)} · ${hours} jam`} />
+        </dl>
+        <div className="border-t border-line px-4 py-4">
+          {showRows && (
+            <ul className="mb-3 space-y-1.5 text-sm text-ink-soft">
+              {rows.map((r) => (
+                <li key={r.h} className="tabular flex justify-between">
+                  <span>{jamLabel(r.h)}–{jamLabel(r.h + 1)}</span>
+                  <span>{formatRupiah(r.p)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex items-baseline justify-between">
+            <span className="font-bold text-ink">Total</span>
+            <span className="tabular text-2xl font-extrabold text-primary-dark">{formatRupiah(b.total_price)}</span>
+          </div>
+        </div>
+      </section>
+
+      <div className="mt-5">
+        {isOwner && waiting && (
+          <>
+            <BookingActions id={b.id} canPay />
+            <p className="mt-3 text-center text-[13px] text-ink-mute">
+              Ini projek demo: tombol bayar hanya simulasi, tidak ada uang yang ditarik.
+            </p>
+          </>
+        )}
+        {b.status === 'lunas' && (
+          <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
+            Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
+          </p>
+        )}
+        {(b.status === 'batal' || b.status === 'kedaluwarsa') && (
+          <Link href={`/lapangan/${b.court_id}?tanggal=${wibDateString(start)}`} className={`${btnQuiet} w-full`}>
+            Pilih jam lain
+          </Link>
+        )}
+      </div>
+    </>
+  );
+}
+
+function Row({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-3 px-4 py-3">
+      <Icon className="size-[18px] shrink-0 text-ink-mute" aria-hidden />
+      <dt className="w-20 shrink-0 text-sm text-ink-soft">{label}</dt>
+      <dd className="tabular min-w-0 font-semibold text-ink">{value}</dd>
+    </div>
+  );
+}

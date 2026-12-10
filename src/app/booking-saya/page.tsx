@@ -1,0 +1,85 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
+import { ChevronRight } from 'lucide-react';
+import type { Metadata } from 'next';
+import { expireStale, getMyBookings, type BookingWithCourt } from '@/lib/data';
+import { getCurrentProfile } from '@/lib/supabase/server';
+import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
+import { StatusBadge } from '@/components/StatusBadge';
+import { btnSolid } from '@/components/styles';
+
+export const metadata: Metadata = { title: 'Booking saya · Lapangin' };
+
+export default function BookingSayaPage() {
+  return (
+    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:py-10">
+      <h1 className="text-[28px] font-extrabold tracking-[-0.02em] text-ink">Booking saya</h1>
+      <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-[14px] bg-line/50" aria-hidden />}>
+        <Lists />
+      </Suspense>
+    </main>
+  );
+}
+
+async function Lists() {
+  await connection();
+  const profile = await getCurrentProfile();
+  if (!profile) redirect('/masuk?next=/booking-saya');
+  await expireStale();
+  const all = await getMyBookings(profile.id);
+  const now = Date.now();
+  const upcoming = all
+    .filter((b) => Date.parse(b.end_at) > now && (b.status === 'lunas' || b.status === 'menunggu_bayar'))
+    .reverse();
+  const history = all.filter((b) => !upcoming.includes(b));
+
+  if (all.length === 0) {
+    return (
+      <div className="mt-6 rounded-[14px] border border-dashed border-line bg-white p-8 text-center">
+        <h2 className="text-lg font-bold text-ink">Belum ada booking</h2>
+        <p className="mt-1 text-ink-soft">Cari jam kosong dan pesan lapangan pertamamu.</p>
+        <Link href="/" className={`${btnSolid} mt-5`}>Cari jadwal kosong</Link>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      <Group title="Akan datang" items={upcoming} empty="Tidak ada booking yang akan datang." />
+      <Group title="Riwayat" items={history} empty="Belum ada riwayat." />
+    </>
+  );
+}
+
+function Group({ title, items, empty }: { title: string; items: BookingWithCourt[]; empty: string }) {
+  return (
+    <section className="mt-7">
+      <h2 className="mb-2.5 text-[15px] font-bold text-ink">{title}</h2>
+      {items.length === 0 ? (
+        <p className="text-sm text-ink-soft">{empty}</p>
+      ) : (
+        <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-white">
+          {items.map((b) => (
+            <li key={b.id}>
+              <Link href={`/booking/${b.id}`} className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-page">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-bold text-ink">{b.courts?.name ?? 'Lapangan'}</p>
+                  <p className="tabular mt-0.5 text-sm text-ink-soft">
+                    {formatTanggal(b.start_at)} · {formatJam(b.start_at)}–{formatJam(b.end_at)}
+                  </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <StatusBadge status={b.status} />
+                    <span className="tabular text-sm font-semibold text-ink">{formatRupiah(b.total_price)}</span>
+                  </div>
+                </div>
+                <ChevronRight className="size-5 shrink-0 text-ink-mute" aria-hidden />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
