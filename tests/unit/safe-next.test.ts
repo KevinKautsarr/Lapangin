@@ -10,6 +10,11 @@ describe('safeNext', () => {
     expect(safeNext('//jahat.example')).toBe('/');
     expect(safeNext('/\\jahat.example')).toBe('/');
   });
+  it('menolak karakter kontrol yang dibuang browser (tab, baris baru)', () => {
+    expect(safeNext('/\t/jahat.example')).toBe('/');
+    expect(safeNext('/\n/jahat.example')).toBe('/');
+    expect(safeNext('/lapangan/\\x')).toBe('/');
+  });
   it('kosong atau bukan string menjadi beranda', () => {
     expect(safeNext(null)).toBe('/');
     expect(safeNext('')).toBe('/');
