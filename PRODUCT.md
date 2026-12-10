@@ -34,6 +34,7 @@ Jadwal yang jujur: satu jam di satu lapangan tidak pernah bisa dipesan dua orang
 
 ## Capabilities and Constraints
 
+- Tambahan opsional wasit dan fotografer: penyewa memilih layanannya, bukan orangnya; staf adalah staf lapangan yang dikelola pengelola.
 - Pembayaran hanya simulasi. Tidak ada DP, notifikasi WhatsApp atau email, banyak cabang, promo, atau ulasan.
 - Antarmuka berbahasa Indonesia, diutamakan untuk HP.
 - Layanan versi gratis (Supabase, Vercel).

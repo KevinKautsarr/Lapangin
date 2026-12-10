@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Pencil } from 'lucide-react';
 import { getAllStaff, getServices } from '@/lib/admin-data';
 import { SERVICE_LABEL } from '@/lib/booking/addons';
@@ -14,6 +15,7 @@ const switchBtn =
   'inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-ink-soft hover:bg-page';
 
 export default async function StafPage({ searchParams }: PageProps<'/pengelola/staf'>) {
+  await connection();
   const sp = await searchParams;
   const [services, staff] = await Promise.all([getServices(), getAllStaff()]);
   const editing = typeof sp.ubah === 'string' ? staff.find((s) => s.id === sp.ubah) : undefined;

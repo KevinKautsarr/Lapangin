@@ -9,18 +9,21 @@ Web booking lapangan futsal: lihat jam kosong, pesan 1–3 jam, bayar (simulasi)
 **Penyewa**
 - Daftar dan masuk dengan email
 - Pilih 1–3 jam berurutan: ketuk jam mulai, lalu jam terakhir
+- Tambahan opsional: wasit dan/atau fotografer per jam; sistem menugaskan staf yang kosong, nama petugas tampil di detail booking
 - Slot ditahan 15 menit dengan hitung mundur; bayar (simulasi) atau batalkan
 - Riwayat di "Booking saya"
 
 **Pengelola**
 - Booking per tanggal, beserta ringkasan pemasukan hari itu; bisa membatalkan
 - Tambah dan ubah lapangan serta harga, aktif/nonaktifkan
-- Pemasukan per bulan, per tanggal main
+- Kelola staf (wasit, fotografer) dan tarif per jam; tawarkan atau hentikan layanan
+- Pemasukan per bulan, per tanggal main, termasuk bagian dari tambahan
 
 **Aturan yang dijaga database**, bukan hanya tampilan:
 - Satu jam di satu lapangan tidak bisa dipesan dua orang (exclusion constraint PostgreSQL)
 - Buka 08.00–23.00 WIB, maksimal 14 hari ke depan, tidak bisa memesan jam yang sudah lewat
 - Harga malam mulai 17.00, total dihitung di server dan tidak berubah meski harga diubah kemudian
+- Satu staf tidak bisa bertugas di dua booking yang jamnya beririsan; staf dilepas saat booking batal atau kedaluwarsa
 - Row Level Security: penyewa hanya melihat booking miliknya; pengunjung hanya melihat jam terisi
 
 ## Teknologi
@@ -56,7 +59,7 @@ Foto di `public/courts/` (lapangan A, B, C) dan `assets/og-ball.jpg` (gambar pra
 
 ## Data demo
 
-Akun demo penyewa dan pengelola ada di halaman **Masuk**. Karena siapa saja bisa memakainya, kembalikan datanya kapan saja dengan `npm run reset-demo`.
+Akun demo penyewa dan pengelola ada di halaman **Masuk**. Data demo juga berisi 2 wasit dan 1 fotografer. Karena siapa saja bisa memakainya, kembalikan datanya kapan saja dengan `npm run reset-demo`.
 
 ## Deploy ke Vercel
 

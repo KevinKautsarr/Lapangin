@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 import { Pencil } from 'lucide-react';
 import { getAllCourts } from '@/lib/admin-data';
 import { formatRupiah } from '@/lib/format';
@@ -9,6 +10,7 @@ import { CourtForm } from './CourtForm';
 export const metadata: Metadata = { title: 'Kelola lapangan · Lapangin' };
 
 export default async function LapanganAdminPage({ searchParams }: PageProps<'/pengelola/lapangan'>) {
+  await connection();
   const sp = await searchParams;
   const courts = await getAllCourts();
   const editing = typeof sp.ubah === 'string' ? courts.find((c) => c.id === sp.ubah) : undefined;

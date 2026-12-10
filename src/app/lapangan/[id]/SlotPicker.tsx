@@ -199,8 +199,8 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
               </p>
               {chosen.length > 0 && (
                 <p className="tabular truncate text-xs text-ink-soft">
-                  Lapangan {formatRupiah(courtTotal)}
-                  {chosen.map((o) => ` + ${SERVICE_LABEL[o.kind]} ${formatRupiah(addonSubtotal(o.pricePerHour, sel.hours))}`).join('')}
+                  Lapangan {formatRibu(courtTotal)}
+                  {chosen.map((o) => ` + ${SERVICE_LABEL[o.kind]} ${formatRibu(addonSubtotal(o.pricePerHour, sel.hours))}`).join('')}
                 </p>
               )}
             </div>
