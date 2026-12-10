@@ -70,3 +70,7 @@ Akun demo penyewa dan pengelola ada di halaman **Masuk**. Data demo juga berisi 
 3. Deploy.
 
 Catatan: database Supabase versi gratis dijeda setelah lama tidak dipakai. Buka dasbor Supabase dan aktifkan lagi sebelum membagikan link.
+
+## Lisensi
+
+Kode di repo ini memakai lisensi [MIT](LICENSE). Lisensi itu tidak berlaku untuk foto di `public/courts/` dan `assets/og-ball.jpg`. Font Plus Jakarta Sans di `assets/` memakai lisensinya sendiri (SIL Open Font License, lihat `assets/PlusJakartaSans-OFL.txt`).
