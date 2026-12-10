@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { expireStale, getMyBookings, type BookingWithCourt } from '@/lib/data';
 import { getCurrentProfile } from '@/lib/supabase/server';
+import { serverNow } from '@/lib/clock';
 import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { btnSolid } from '@/components/styles';
@@ -29,7 +30,7 @@ async function Lists() {
   if (!profile) redirect('/masuk?next=/booking-saya');
   await expireStale();
   const all = await getMyBookings(profile.id);
-  const now = Date.now();
+  const now = serverNow();
   const upcoming = all
     .filter((b) => Date.parse(b.end_at) > now && (b.status === 'lunas' || b.status === 'menunggu_bayar'))
     .reverse();

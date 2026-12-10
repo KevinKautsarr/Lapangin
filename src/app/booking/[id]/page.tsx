@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react';
 import { expireStale, getBooking } from '@/lib/data';
 import { getCurrentProfile } from '@/lib/supabase/server';
+import { serverNow } from '@/lib/clock';
 import { pricePerHour } from '@/lib/booking/pricing';
 import { wibDateString, wibHour } from '@/lib/booking/time';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
@@ -46,7 +47,7 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
     : [];
   const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price;
   const isOwner = profile?.id === b.user_id;
-  const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > Date.now();
+  const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > serverNow();
 
   return (
     <>
