@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Check, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
 import { SERVICE_ICON } from '@/components/ServiceTag';
+import { PitchBackdrop } from '@/components/PitchBackdrop';
 import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
 import type { ServiceKind, StaffSlot } from '@/lib/types';
 import { nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
@@ -78,7 +79,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   const freeCount = slots.filter((s) => s.status === 'kosong').length;
 
   return (
-    <div className={`${serviceOffers.length > 0 ? 'pb-60' : 'pb-36'} lg:pb-16`}>
+    <div className={`flex flex-1 flex-col ${serviceOffers.length > 0 ? 'pb-60' : 'pb-36'} lg:pb-0`}>
       <nav aria-label="Pilih tanggal" className="border-b border-line bg-white">
         <ol className="mx-auto flex w-full max-w-6xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
           {dates.map((d) => {
@@ -109,6 +110,8 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
       </nav>
 
       {/* Laptop: jadwal di kiri, ringkasan pesanan menempel di kanan. HP: ringkasan jadi bilah bawah. */}
+      <div className="relative isolate flex-1 lg:pb-16">
+      <PitchBackdrop />
       <div className="mx-auto w-full max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
       <div className="min-w-0">
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
@@ -246,16 +249,45 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
               </p>
             </div>
           ) : (
-            <p className="text-sm text-ink-soft">
-              {bookable ? (
-                <>
-                  Belum ada jam dipilih.
-                  <span className="hidden lg:inline"> Ketuk jam mulai di jadwal, lalu jam terakhir untuk main sampai 3 jam.</span>
-                </>
-              ) : (
-                'Lapangan ini sedang tidak dibuka.'
-              )}
-            </p>
+            <div className="text-sm text-ink-soft">
+              <p>
+                {bookable ? (
+                  <>
+                    Belum ada jam dipilih.
+                    <span className="hidden lg:inline"> Ketuk jam mulai di jadwal, lalu jam terakhir untuk main sampai 3 jam.</span>
+                  </>
+                ) : (
+                  'Lapangan ini sedang tidak dibuka.'
+                )}
+              </p>
+              {/* Laptop: panel kosong tetap berguna, berisi harga dan tambahan yang bisa dipilih nanti. */}
+              <dl className="tabular mt-4 hidden space-y-2.5 border-t border-line pt-4 lg:block">
+                {groups.map(({ key, label, icon: Icon, price, items }) => (
+                  <div key={key} className="flex items-center justify-between gap-3">
+                    <dt className="flex items-center gap-2">
+                      <Icon className="size-4 text-ink-mute" aria-hidden />
+                      {label}
+                      <span className="text-ink-mute">
+                        {items.length > 0 && `${jamLabel(items[0].hour)}–${jamLabel(items[items.length - 1].hour + 1)}`}
+                      </span>
+                    </dt>
+                    <dd className="font-semibold text-ink">{formatRibu(price)}/jam</dd>
+                  </div>
+                ))}
+                {offers(schedule).map((o) => {
+                  const OIcon = SERVICE_ICON[o.kind];
+                  return (
+                    <div key={o.kind} className="flex items-center justify-between gap-3">
+                      <dt className="flex items-center gap-2">
+                        <OIcon className="size-4 text-ink-mute" aria-hidden />
+                        {SERVICE_LABEL[o.kind]} <span className="text-ink-mute">opsional</span>
+                      </dt>
+                      <dd className="font-semibold text-ink">+{formatRibu(o.pricePerHour)}/jam</dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </div>
           )}
           {sel && (
             <button type="submit" disabled={pending} className={`${btnPrimary} shrink-0 lg:w-full`}>
@@ -277,6 +309,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
         )}
       </form>
       </div>
+      </div>
     </div>
   );
 }
@@ -289,7 +322,7 @@ function SlotTile({ slot, selected, disabled, onTap }: { slot: SlotView; selecte
     const label = slot.status === 'terisi' ? 'Terisi' : 'Lewat';
     return (
       <div
-        className={`${base} ${slot.status === 'terisi' ? 'bg-slot-taken text-ink-soft' : 'bg-transparent text-ink-mute ring-1 ring-line ring-inset'}`}
+        className={`${base} ${slot.status === 'terisi' ? 'bg-slot-taken text-ink-soft' : 'bg-white/75 text-ink-mute ring-1 ring-line ring-inset'}`}
         aria-label={`${jamLabel(slot.hour)}, ${label.toLowerCase()}`}
       >
         <span className={`text-[17px] leading-tight font-extrabold ${slot.status === 'terisi' ? 'line-through decoration-2' : ''}`}>

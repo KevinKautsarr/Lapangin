@@ -12,7 +12,7 @@ import { SlotPicker, type SlotView } from './SlotPicker';
 
 export default function JadwalPage(props: PageProps<'/lapangan/[id]'>) {
   return (
-    <main className="flex-1">
+    <main className="flex flex-1 flex-col">
       <Suspense fallback={<JadwalSkeleton />}>
         <Jadwal {...props} />
       </Suspense>
