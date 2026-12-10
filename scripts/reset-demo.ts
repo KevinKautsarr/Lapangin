@@ -12,10 +12,11 @@ import { totalPrice } from '../src/lib/booking/pricing';
 
 const admin = createAdminClient();
 
+// ID tetap, supaya link /lapangan/<id> yang sudah dibagikan tetap hidup setelah reset.
 const COURTS = [
-  { name: 'Lapangan A – Vinyl', description: 'Lantai vinyl, cocok untuk main cepat.', price_day: 120000, price_night: 150000 },
-  { name: 'Lapangan B – Rumput Sintetis', description: 'Rumput sintetis, nyaman untuk kaki.', price_day: 150000, price_night: 180000 },
-  { name: 'Lapangan C – Interlock', description: 'Lantai interlock, harga paling hemat.', price_day: 100000, price_night: 130000 },
+  { id: 'a0000000-0000-4000-8000-00000000000a', name: 'Lapangan A – Vinyl', description: 'Lantai vinyl, cocok untuk main cepat.', price_day: 120000, price_night: 150000, is_active: true },
+  { id: 'a0000000-0000-4000-8000-00000000000b', name: 'Lapangan B – Rumput Sintetis', description: 'Rumput sintetis, nyaman untuk kaki.', price_day: 150000, price_night: 180000, is_active: true },
+  { id: 'a0000000-0000-4000-8000-00000000000c', name: 'Lapangan C – Interlock', description: 'Lantai interlock, harga paling hemat.', price_day: 100000, price_night: 130000, is_active: true },
 ];
 
 function env(name: string): string {
@@ -24,48 +25,47 @@ function env(name: string): string {
   return v;
 }
 
-async function ensureUser(email: string, password: string, fullName: string, role: 'penyewa' | 'pengelola') {
-  let id: string | undefined;
-  for (let page = 1; !id; page++) {
+/**
+ * Akun demo dilindungi trigger dari perubahan kata sandi/email (lihat migrasi protect_demo),
+ * jadi akun lama dihapus lalu dibuat ulang. Booking miliknya ikut terhapus (cascade).
+ */
+async function recreateDemoUser(email: string, password: string, fullName: string, role: 'penyewa' | 'pengelola') {
+  for (let page = 1; ; page++) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 200 });
     if (error) throw error;
-    id = data.users.find((u) => u.email === email)?.id;
+    const old = data.users.find((u) => u.email === email);
+    if (old) {
+      const del = await admin.auth.admin.deleteUser(old.id);
+      if (del.error) throw del.error;
+      break;
+    }
     if (data.users.length < 200) break;
   }
-  if (id) {
-    const { error } = await admin.auth.admin.updateUserById(id, {
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: fullName },
-    });
-    if (error) throw error;
-  } else {
-    const { data, error } = await admin.auth.admin.createUser({
-      email,
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: fullName },
-    });
-    if (error) throw error;
-    id = data.user.id;
-  }
-  const { error } = await admin.from('profiles').update({ full_name: fullName, role }).eq('id', id);
+  const { data, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: { full_name: fullName },
+    app_metadata: { demo: true },
+  });
   if (error) throw error;
-  return id;
+  const upd = await admin.from('profiles').update({ full_name: fullName, role }).eq('id', data.user.id);
+  if (upd.error) throw upd.error;
+  return data.user.id;
 }
 
 async function main() {
   const password = env('NEXT_PUBLIC_DEMO_PASSWORD');
-  const penyewa = await ensureUser(env('NEXT_PUBLIC_DEMO_PENYEWA_EMAIL'), password, 'Penyewa Demo', 'penyewa');
-  await ensureUser(env('NEXT_PUBLIC_DEMO_PENGELOLA_EMAIL'), password, 'Pengelola Demo', 'pengelola');
+  const penyewa = await recreateDemoUser(env('NEXT_PUBLIC_DEMO_PENYEWA_EMAIL'), password, 'Penyewa Demo', 'penyewa');
+  await recreateDemoUser(env('NEXT_PUBLIC_DEMO_PENGELOLA_EMAIL'), password, 'Pengelola Demo', 'pengelola');
 
-  // Hapus semua booking dan lapangan, lalu isi ulang.
+  // Hapus semua booking dan lapangan tambahan, lalu kembalikan 3 lapangan demo dengan ID tetap.
   let r = await admin.from('bookings').delete().not('id', 'is', null);
   if (r.error) throw r.error;
-  r = await admin.from('courts').delete().not('id', 'is', null);
+  r = await admin.from('courts').delete().not('id', 'in', `(${COURTS.map((c) => c.id).join(',')})`);
   if (r.error) throw r.error;
 
-  const { data: courts, error } = await admin.from('courts').insert(COURTS).select();
+  const { data: courts, error } = await admin.from('courts').upsert(COURTS).select().order('name');
   if (error) throw error;
 
   // Booking contoh: 3 hari terakhir dan besok, semuanya lunas.
