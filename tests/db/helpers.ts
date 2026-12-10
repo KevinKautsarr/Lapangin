@@ -71,12 +71,36 @@ export function tomorrowDate(): string {
   return addDays(wibDateString(new Date()), 1);
 }
 
+/** Hari ke-n dari hari ini (WIB) pada jam tertentu, sebagai ISO string. */
+export function dayAt(offsetDays: number, hour: number): string {
+  return wibHourToDate(addDays(wibDateString(new Date()), offsetDays), hour).toISOString();
+}
+
+export function dayDate(offsetDays: number): string {
+  return addDays(wibDateString(new Date()), offsetDays);
+}
+
+const createdStaff: string[] = [];
+
+export async function makeStaff(kind: 'wasit' | 'fotografer', name = `Staf Uji ${randomUUID().slice(0, 6)}`): Promise<string> {
+  const { data, error } = await admin.from('staff').insert({ name, kind }).select('id').single();
+  if (error) throw error;
+  createdStaff.push(data.id);
+  return data.id;
+}
+
 export async function cleanup(): Promise<void> {
   if (createdCourts.length) {
     await admin.from('bookings').delete().in('court_id', createdCourts);
     await admin.from('courts').delete().in('id', createdCourts);
   }
   for (const id of createdUsers) await admin.auth.admin.deleteUser(id);
+  if (createdStaff.length) {
+    // Staf uji yang sempat ditugaskan di booking lain tidak bisa dihapus; cukup dinonaktifkan.
+    const del = await admin.from('staff').delete().in('id', createdStaff);
+    if (del.error) await admin.from('staff').update({ is_active: false }).in('id', createdStaff);
+  }
   createdCourts.length = 0;
   createdUsers.length = 0;
+  createdStaff.length = 0;
 }

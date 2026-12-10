@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { admin, cleanup, makeCourt, makeUser, tomorrowAt, tomorrowDate, type TestUser } from './helpers';
 
 let a: TestUser;
@@ -7,6 +7,11 @@ let boss: TestUser;
 
 beforeAll(async () => {
   [a, b, boss] = await Promise.all([makeUser(), makeUser(), makeUser('pengelola')]);
+});
+// Satu akun maksimal 3 booking menunggu bayar (migrasi protect_demo): bersihkan setelah tiap tes
+// supaya akun yang sama bisa dipakai ulang tanpa membuat banyak akun (login Supabase dibatasi).
+afterEach(async () => {
+  await admin.from('bookings').update({ status: 'batal' }).in('user_id', [a.id, b.id]).eq('status', 'menunggu_bayar');
 });
 afterAll(cleanup);
 
@@ -70,11 +75,6 @@ describe('create_booking', () => {
 });
 
 describe('kedaluwarsa dan pembayaran', () => {
-  // Akun baru per tes: satu akun maksimal 3 booking menunggu bayar (migrasi protect_demo).
-  beforeEach(async () => {
-    [a, b] = await Promise.all([makeUser(), makeUser()]);
-  });
-
   it('booking kedaluwarsa membuka slot dan tidak bisa dibayar', async () => {
     const court = await makeCourt();
     const first = await book(a, court, 15, 1);
