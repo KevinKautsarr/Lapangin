@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { CalendarCheck, LayoutDashboard, LogIn, LogOut } from 'lucide-react';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { signOut } from '@/app/(auth)/actions';
@@ -25,6 +26,7 @@ export function Header() {
 }
 
 async function HeaderNav() {
+  await connection();
   const profile = await getCurrentProfile();
   return (
     <nav className="flex items-center gap-1">

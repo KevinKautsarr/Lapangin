@@ -33,6 +33,25 @@ export function buildSlots(
   return slots;
 }
 
+export interface Selection {
+  start: number;
+  hours: number;
+}
+
+/** Pilihan berikutnya setelah pengguna mengetuk jam `hour`. */
+export function nextSelection(slots: Slot[], sel: Selection | null, hour: number): Selection | null {
+  if (sel && hour >= sel.start && hour < sel.start + sel.hours) {
+    if (hour === sel.start) return null;
+    if (hour === sel.start + sel.hours - 1) return { start: sel.start, hours: sel.hours - 1 };
+    return { start: sel.start, hours: hour - sel.start + 1 };
+  }
+  if (slots.find((s) => s.hour === hour)?.status !== 'kosong') return sel;
+  if (sel && hour > sel.start && canExtend(slots, sel.start, hour - sel.start + 1)) {
+    return { start: sel.start, hours: hour - sel.start + 1 };
+  }
+  return { start: hour, hours: 1 };
+}
+
 export function canExtend(slots: Slot[], startHour: number, hours: number): boolean {
   if (hours < 1 || hours > MAX_HOURS || startHour + hours > CLOSE_HOUR) return false;
   for (let h = startHour; h < startHour + hours; h++) {

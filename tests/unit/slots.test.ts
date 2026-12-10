@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSlots, canExtend } from '@/lib/booking/slots';
+import { buildSlots, canExtend, nextSelection } from '@/lib/booking/slots';
 
 const now = new Date('2026-12-10T07:30:00Z'); // 14.30 WIB
 const court = { price_day: 100000, price_night: 150000 };
@@ -26,6 +26,36 @@ describe('buildSlots', () => {
   it('harga malam mulai 17.00', () => {
     expect(at(16).price).toBe(100000);
     expect(at(17).price).toBe(150000);
+  });
+});
+
+describe('nextSelection', () => {
+  const s = buildSlots('2026-12-10', court, taken, now);
+  it('ketuk jam kosong tanpa pilihan memilih 1 jam', () => {
+    expect(nextSelection(s, null, 16)).toEqual({ start: 16, hours: 1 });
+  });
+  it('ketuk jam terisi atau lewat tidak mengubah apa pun', () => {
+    expect(nextSelection(s, null, 19)).toBeNull();
+    expect(nextSelection(s, { start: 16, hours: 1 }, 14)).toEqual({ start: 16, hours: 1 });
+  });
+  it('ketuk jam sesudahnya memperpanjang sampai jam itu', () => {
+    expect(nextSelection(s, { start: 15, hours: 1 }, 17)).toEqual({ start: 15, hours: 3 });
+  });
+  it('perpanjangan yang menabrak jam terisi memulai pilihan baru', () => {
+    expect(nextSelection(s, { start: 17, hours: 1 }, 21)).toEqual({ start: 21, hours: 1 });
+  });
+  it('perpanjangan lebih dari 3 jam memulai pilihan baru', () => {
+    expect(nextSelection(s, { start: 15, hours: 1 }, 18)).toEqual({ start: 18, hours: 1 });
+  });
+  it('ketuk jam sebelum pilihan memulai pilihan baru', () => {
+    expect(nextSelection(s, { start: 17, hours: 2 }, 15)).toEqual({ start: 15, hours: 1 });
+  });
+  it('ketuk jam terakhir pilihan memendekkannya; ketuk satu-satunya jam membatalkan', () => {
+    expect(nextSelection(s, { start: 15, hours: 3 }, 17)).toEqual({ start: 15, hours: 2 });
+    expect(nextSelection(s, { start: 15, hours: 1 }, 15)).toBeNull();
+  });
+  it('ketuk jam pertama dari pilihan panjang membatalkan semuanya', () => {
+    expect(nextSelection(s, { start: 15, hours: 3 }, 15)).toBeNull();
   });
 });
 

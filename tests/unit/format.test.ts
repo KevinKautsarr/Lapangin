@@ -1,9 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
+import { chipTanggal, formatJam, formatRibu, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 
 describe('formatRupiah', () => {
   it('memakai titik pemisah ribuan tanpa spasi', () => {
     expect(formatRupiah(150000)).toBe('Rp150.000');
+  });
+});
+
+describe('format ringkas', () => {
+  it('formatRibu', () => {
+    expect(formatRibu(150000)).toBe('150rb');
+    expect(formatRibu(150500)).toBe('Rp150.500');
+  });
+  it('chipTanggal', () => {
+    expect(chipTanggal('2026-12-10')).toEqual({ hari: 'Kam', tgl: '10', bln: 'Des' });
+  });
+  it('jamLabel', () => {
+    expect(jamLabel(8)).toBe('08.00');
   });
 });
 
