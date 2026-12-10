@@ -1,5 +1,7 @@
 # Lapangin
 
+**Coba langsung: [lapangin-futsal.vercel.app](https://lapangin-futsal.vercel.app)** — akun demo penyewa dan pengelola ada di halaman Masuk.
+
 Web booking lapangan futsal: lihat jam kosong, pesan 1–3 jam, bayar (simulasi), dan kelola semuanya dari dasbor pengelola. Dibuat sebagai projek portofolio, dengan data contoh (bukan lapangan sungguhan).
 
 ## Fitur
