@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { ChevronRight, Moon, Sun } from 'lucide-react';
@@ -7,6 +8,7 @@ import { buildSlots } from '@/lib/booking/slots';
 import { addDays, wibDateString } from '@/lib/booking/time';
 import { formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { CourtLines } from '@/components/CourtLines';
+import { courtPhoto } from '@/lib/court-photos';
 
 export default function Beranda() {
   return (
@@ -64,8 +66,23 @@ async function CourtList() {
 
   return (
     <ul className="space-y-3">
-      {boards.map(({ court, free }) => (
-        <li key={court.id} className="rounded-[14px] border border-line bg-white">
+      {boards.map(({ court, free }, i) => {
+        const photo = courtPhoto(court.id);
+        return (
+        <li key={court.id} className="overflow-hidden rounded-[14px] border border-line bg-white sm:flex">
+          {photo && (
+            <div className="relative aspect-[5/2] bg-primary-dark sm:aspect-auto sm:w-56 sm:shrink-0 lg:w-64">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(min-width: 1024px) 256px, (min-width: 640px) 224px, 100vw"
+                className="object-cover"
+                preload={i === 0}
+              />
+            </div>
+          )}
+          <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
             <div className="min-w-0">
               <h3 className="text-[17px] leading-snug font-bold text-ink">{court.name}</h3>
@@ -107,8 +124,10 @@ async function CourtList() {
               </Link>
             </p>
           )}
+          </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -117,7 +136,7 @@ function CourtListSkeleton() {
   return (
     <ul className="space-y-3" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <li key={i} className="h-[132px] animate-pulse rounded-[14px] border border-line bg-white" />
+        <li key={i} className="h-[280px] animate-pulse rounded-[14px] border border-line bg-white sm:h-[132px]" />
       ))}
     </ul>
   );

@@ -50,6 +50,10 @@ npm run test:db   # aturan booking dan keamanan, langsung ke Supabase
 
 `test:db` membuat pengguna dan lapangan uji sementara lalu menghapusnya. Termasuk tes dua orang memesan jam yang sama secara bersamaan: hanya satu yang berhasil.
 
+## Foto
+
+Foto di `public/courts/` (lapangan A, B, C) dan `assets/og-ball.jpg` (gambar pratinjau link) adalah foto ilustrasi, bukan lapangan sungguhan. Lapangan yang ditambah pengelola tampil tanpa foto. Pemetaan foto ke lapangan ada di `src/lib/court-photos.ts`.
+
 ## Data demo
 
 Akun demo penyewa dan pengelola ada di halaman **Masuk**. Karena siapa saja bisa memakainya, kembalikan datanya kapan saja dengan `npm run reset-demo`.
