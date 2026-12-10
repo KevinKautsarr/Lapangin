@@ -230,7 +230,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
         )}
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 lg:max-w-none lg:flex-col lg:items-stretch lg:gap-4 lg:px-5 lg:py-5">
           {sel ? (
-            <div key={`${sel.start}-${sel.hours}`} className="flex min-w-0 flex-col animate-[fade-up_.35s_var(--ease-out-expo)]">
+            <div key={`${sel.start}-${sel.hours}`} className="flex min-w-0 flex-col animate-[fade-up_.35s_var(--ease-out-expo)] motion-reduce:animate-none">
               <p className="tabular truncate text-[15px] font-bold text-ink max-lg:order-1">
                 {jamLabel(sel.start)}–{jamLabel(sel.start + sel.hours)}
                 <span className="font-medium text-ink-soft"> · {sel.hours} jam</span>
@@ -353,7 +353,7 @@ function SlotTile({ slot, selected, disabled, onTap }: { slot: SlotView; selecte
       disabled={disabled}
       aria-pressed={selected}
       aria-label={`${jamLabel(slot.hour)}, kosong, ${formatRupiah(slot.price)}`}
-      className={`${base} active:scale-[0.97] disabled:cursor-not-allowed ${
+      className={`${base} active:scale-[0.97] motion-reduce:active:scale-100 disabled:cursor-not-allowed ${
         selected ? 'bg-primary-ink text-white' : 'bg-slot-free text-slot-free-ink hover:bg-slot-free-hover'
       }`}
     >

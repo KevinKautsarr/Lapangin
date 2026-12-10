@@ -101,7 +101,7 @@ async function CourtList() {
                 alt={photo.alt}
                 fill
                 sizes="(min-width: 1024px) 384px, (min-width: 640px) 224px, 100vw"
-                className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
+                className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                 preload={i === 0}
               />
             </Link>
