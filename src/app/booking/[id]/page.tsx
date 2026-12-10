@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
-import { SERVICE_LABEL } from '@/lib/booking/addons';
+import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
@@ -49,6 +49,8 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
     : [];
   const addons = sortAddons(b.booking_staff);
   const addonSum = addons.reduce((s, a) => s + a.subtotal, 0);
+  // Biaya tambahan tetap tampil sebagai rincian total; nama petugas hanya selama booking berlaku.
+  const onDuty = activeAddons(b.status, addons);
   // Rincian per jam hanya tampil bila cocok dengan bagian lapangan dari total (harga bisa berubah sejak booking).
   const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price - addonSum;
   const isOwner = profile?.id === b.user_id;
@@ -99,7 +101,11 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
                       <Icon className="mt-0.5 size-4 shrink-0 text-ink-mute" aria-hidden />
                       <span className="min-w-0">
                         <span className="font-semibold text-ink">{SERVICE_LABEL[a.kind]}</span> · {hours} jam
-                        <span className="block text-xs">Bertugas: {a.staff?.name ?? 'ditugaskan pengelola'}</span>
+                        <span className="block text-xs">
+                          {onDuty.includes(a)
+                            ? `Bertugas: ${a.staff?.name ?? 'ditugaskan pengelola'}`
+                            : 'Staf sudah dilepas karena booking tidak berlaku'}
+                        </span>
                       </span>
                     </span>
                     <span>{formatRupiah(a.subtotal)}</span>

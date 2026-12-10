@@ -8,7 +8,7 @@ import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { CancelButton } from './CancelButton';
 import { sortAddons } from '@/lib/data';
-import { SERVICE_LABEL } from '@/lib/booking/addons';
+import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
 
 export const metadata: Metadata = { title: 'Dasbor · Lapangin' };
@@ -107,9 +107,9 @@ function BookingRow({ b }: { b: AdminBooking }) {
             <StatusBadge status={b.status} />
             <span className="tabular text-sm text-ink-soft">{formatRupiah(b.total_price)}</span>
           </div>
-          {b.booking_staff?.length > 0 && (
+          {activeAddons(b.status, b.booking_staff).length > 0 && (
             <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-soft">
-              {sortAddons(b.booking_staff).map((a) => {
+              {activeAddons(b.status, sortAddons(b.booking_staff)).map((a) => {
                 const Icon = SERVICE_ICON[a.kind];
                 return (
                   <li key={a.kind} className="inline-flex items-center gap-1">

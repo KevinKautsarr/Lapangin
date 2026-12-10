@@ -1,10 +1,11 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useEffect, useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Check, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
 import { SERVICE_ICON } from '@/components/ServiceTag';
-import { SERVICE_LABEL, addonSubtotal, isAvailable, offers } from '@/lib/booking/addons';
+import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
 import type { ServiceKind, StaffSlot } from '@/lib/types';
 import { nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
 import { NIGHT_START_HOUR } from '@/lib/booking/time';
@@ -41,6 +42,18 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
 
   const [wanted, setWanted] = useState<ServiceKind[]>([]);
+
+  // Kalah cepat atau layanan baru dinonaktifkan: lepas centangnya, lalu muat ulang jadwal staf.
+  const router = useRouter();
+  const rejected = rejectedKind(state.error);
+  const [handled, setHandled] = useState(state);
+  if (state !== handled) {
+    setHandled(state);
+    if (rejected) setWanted((cur) => (rejected === 'semua' ? [] : cur.filter((k) => k !== rejected)));
+  }
+  useEffect(() => {
+    if (rejected) router.refresh();
+  }, [state, rejected, router]);
 
   const picked = sel ? slots.filter((s) => s.hour >= sel.start && s.hour < sel.start + sel.hours) : [];
   const courtTotal = picked.reduce((sum, s) => sum + s.price, 0);
