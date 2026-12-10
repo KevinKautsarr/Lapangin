@@ -2,7 +2,9 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react';
-import { expireStale, getBooking } from '@/lib/data';
+import { expireStale, getBooking, sortAddons } from '@/lib/data';
+import { SERVICE_LABEL } from '@/lib/booking/addons';
+import { SERVICE_ICON } from '@/components/ServiceTag';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
 import { pricePerHour } from '@/lib/booking/pricing';
@@ -45,7 +47,10 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
   const rows = b.courts
     ? Array.from({ length: hours }, (_, i) => ({ h: firstHour + i, p: pricePerHour(b.courts!, firstHour + i) }))
     : [];
-  const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price;
+  const addons = sortAddons(b.booking_staff);
+  const addonSum = addons.reduce((s, a) => s + a.subtotal, 0);
+  // Rincian per jam hanya tampil bila cocok dengan bagian lapangan dari total (harga bisa berubah sejak booking).
+  const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price - addonSum;
   const isOwner = profile?.id === b.user_id;
   const now = await serverNow();
   const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > now;
@@ -77,14 +82,30 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
           <Row icon={Clock} label="Jam" value={`${formatJam(b.start_at)}–${formatJam(b.end_at)} · ${hours} jam`} />
         </dl>
         <div className="border-t border-line px-4 py-4">
-          {showRows && (
+          {(showRows || addons.length > 0) && (
             <ul className="mb-3 space-y-1.5 text-sm text-ink-soft">
-              {rows.map((r) => (
-                <li key={r.h} className="tabular flex justify-between">
-                  <span>{jamLabel(r.h)}–{jamLabel(r.h + 1)}</span>
-                  <span>{formatRupiah(r.p)}</span>
-                </li>
-              ))}
+              {showRows &&
+                rows.map((r) => (
+                  <li key={r.h} className="tabular flex justify-between">
+                    <span>{jamLabel(r.h)}–{jamLabel(r.h + 1)}</span>
+                    <span>{formatRupiah(r.p)}</span>
+                  </li>
+                ))}
+              {addons.map((a) => {
+                const Icon = SERVICE_ICON[a.kind];
+                return (
+                  <li key={a.kind} className="tabular flex justify-between gap-3 pt-1">
+                    <span className="flex min-w-0 gap-2">
+                      <Icon className="mt-0.5 size-4 shrink-0 text-ink-mute" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="font-semibold text-ink">{SERVICE_LABEL[a.kind]}</span> · {hours} jam
+                        <span className="block text-xs">Bertugas: {a.staff?.name ?? 'ditugaskan pengelola'}</span>
+                      </span>
+                    </span>
+                    <span>{formatRupiah(a.subtotal)}</span>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <div className="flex items-baseline justify-between">

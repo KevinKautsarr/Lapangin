@@ -4,7 +4,8 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import { expireStale, getMyBookings, type BookingWithCourt } from '@/lib/data';
+import { expireStale, getMyBookings, sortAddons, type BookingWithCourt } from '@/lib/data';
+import { ServiceTag } from '@/components/ServiceTag';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
 import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
@@ -70,9 +71,12 @@ function Group({ title, items, empty }: { title: string; items: BookingWithCourt
                   <p className="tabular mt-0.5 text-sm text-ink-soft">
                     {formatTanggal(b.start_at)} · {formatJam(b.start_at)}–{formatJam(b.end_at)}
                   </p>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
                     <StatusBadge status={b.status} />
                     <span className="tabular text-sm font-semibold text-ink">{formatRupiah(b.total_price)}</span>
+                    {sortAddons(b.booking_staff).map((a) => (
+                      <ServiceTag key={a.kind} kind={a.kind} />
+                    ))}
                   </div>
                 </div>
                 <ChevronRight className="size-5 shrink-0 text-ink-mute" aria-hidden />

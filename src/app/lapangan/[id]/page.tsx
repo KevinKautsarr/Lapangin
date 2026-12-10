@@ -5,7 +5,7 @@ import { courtPhoto } from '@/lib/court-photos';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { ArrowLeft } from 'lucide-react';
-import { getCourt, getTakenSlots } from '@/lib/data';
+import { getCourt, getStaffSchedule, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
 import { bookableDates, wibDateString } from '@/lib/booking/time';
 import { SlotPicker, type SlotView } from './SlotPicker';
@@ -32,7 +32,8 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
   const jam = typeof sp.jam === 'string' ? Number(sp.jam) : null;
 
   const photo = courtPhoto(court.id);
-  const slots = buildSlots(tanggal, court, await getTakenSlots(court.id, tanggal), now);
+  const [taken, schedule] = await Promise.all([getTakenSlots(court.id, tanggal), getStaffSchedule(tanggal)]);
+  const slots = buildSlots(tanggal, court, taken, now);
   const view: SlotView[] = slots.map((s) => ({
     hour: s.hour,
     status: s.status,
@@ -72,6 +73,7 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
         tanggal={tanggal}
         today={wibDateString(now)}
         slots={view}
+        schedule={schedule}
         initialHour={jam !== null && Number.isInteger(jam) ? jam : null}
         bookable={court.is_active}
       />

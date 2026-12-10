@@ -29,6 +29,24 @@ export interface Profile {
   role: Role;
 }
 
+export type ServiceKind = 'wasit' | 'fotografer';
+
+/** Satu staf aktif dari jadwal publik: tanpa nama, hanya urutan dan jam sibuknya (WIB). */
+export interface StaffSlot {
+  kind: ServiceKind;
+  price_per_hour: number;
+  slot: number;
+  busy_hours: number[];
+}
+
+/** Tambahan pada satu booking, dengan nama staf bila boleh dibaca. */
+export interface BookingStaff {
+  kind: ServiceKind;
+  price_per_hour: number;
+  subtotal: number;
+  staff: { name: string } | null;
+}
+
 export interface TakenSlot {
   start_at: string;
   end_at: string;

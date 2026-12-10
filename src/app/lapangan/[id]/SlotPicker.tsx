@@ -3,6 +3,9 @@
 import { useActionState, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Check, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
+import { SERVICE_ICON } from '@/components/ServiceTag';
+import { SERVICE_LABEL, addonSubtotal, isAvailable, offers } from '@/lib/booking/addons';
+import type { ServiceKind, StaffSlot } from '@/lib/types';
 import { nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
 import { NIGHT_START_HOUR } from '@/lib/booking/time';
 import { chipTanggal, formatRibu, formatRupiah, jamLabel } from '@/lib/format';
@@ -24,9 +27,10 @@ interface Props {
   slots: SlotView[];
   initialHour: number | null;
   bookable: boolean;
+  schedule: StaffSlot[];
 }
 
-export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, bookable }: Props) {
+export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, bookable, schedule }: Props) {
   const asSlots = useMemo<Slot[]>(
     () => slots.map((s) => ({ ...s, startAt: new Date(s.startAt) })),
     [slots],
@@ -36,8 +40,22 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   );
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
 
+  const [wanted, setWanted] = useState<ServiceKind[]>([]);
+
   const picked = sel ? slots.filter((s) => s.hour >= sel.start && s.hour < sel.start + sel.hours) : [];
-  const total = picked.reduce((sum, s) => sum + s.price, 0);
+  const courtTotal = picked.reduce((sum, s) => sum + s.price, 0);
+
+  // Tambahan yang diminta tapi penuh di jam terpilih tidak ikut dipesan; diberi keterangan, bukan dilepas diam-diam.
+  const serviceOffers = offers(schedule).map((o) => ({
+    ...o,
+    available: !!sel && isAvailable(schedule, o.kind, sel.start, sel.hours),
+  }));
+  const chosen = serviceOffers.filter((o) => o.available && wanted.includes(o.kind));
+  const dropped = serviceOffers.filter((o) => !o.available && wanted.includes(o.kind));
+  const addonTotal = sel ? chosen.reduce((sum, o) => sum + addonSubtotal(o.pricePerHour, sel.hours), 0) : 0;
+  const total = courtTotal + addonTotal;
+  const toggle = (kind: ServiceKind) =>
+    setWanted((cur) => (cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind]));
   const isSelected = (h: number) => !!sel && h >= sel.start && h < sel.start + sel.hours;
 
   const groups = [
@@ -47,7 +65,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   const freeCount = slots.filter((s) => s.status === 'kosong').length;
 
   return (
-    <div className="pb-36">
+    <div className={serviceOffers.length > 0 ? 'pb-60' : 'pb-36'}>
       <nav aria-label="Pilih tanggal" className="border-b border-line bg-white">
         <ol className="mx-auto flex w-full max-w-5xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
           {dates.map((d) => {
@@ -120,6 +138,55 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
         <input type="hidden" name="court_id" value={court.id} />
         <input type="hidden" name="start_at" value={picked[0]?.startAt ?? ''} />
         <input type="hidden" name="hours" value={sel?.hours ?? 0} />
+        {chosen.map((o) => (
+          <input key={o.kind} type="hidden" name="services" value={o.kind} />
+        ))}
+        {sel && serviceOffers.length > 0 && (
+          <div className="mx-auto w-full max-w-5xl px-4 pt-3">
+            <div role="group" aria-label="Tambahan, opsional" className="flex gap-2">
+              {serviceOffers.map((o) => {
+                const Icon = SERVICE_ICON[o.kind];
+                const on = o.available && wanted.includes(o.kind);
+                return (
+                  <button
+                    key={o.kind}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={!o.available || pending}
+                    onClick={() => toggle(o.kind)}
+                    className={`flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors duration-200 disabled:cursor-not-allowed sm:flex-none sm:pr-4 ${
+                      on
+                        ? 'border-primary-ink bg-slot-free text-slot-free-ink'
+                        : o.available
+                          ? 'border-line bg-white text-ink hover:border-primary-ink/50'
+                          : 'border-line bg-page text-ink-mute'
+                    }`}
+                  >
+                    <span
+                      className={`grid size-6 shrink-0 place-items-center rounded-md border ${
+                        on ? 'border-primary-ink bg-primary-ink text-white' : 'border-line bg-white'
+                      }`}
+                      aria-hidden
+                    >
+                      {on ? <Check className="size-3.5" strokeWidth={3} /> : <Icon className="size-3.5" />}
+                    </span>
+                    <span className="min-w-0 leading-tight">
+                      <span className="block text-sm font-bold">{SERVICE_LABEL[o.kind]}</span>
+                      <span className={`tabular block text-xs ${o.available ? 'text-ink-soft' : ''}`}>
+                        {o.available ? `+${formatRibu(o.pricePerHour)}/jam` : 'Penuh di jam ini'}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+            {dropped.length > 0 && (
+              <p className="mt-1.5 text-xs text-ink-soft" role="status">
+                {dropped.map((o) => SERVICE_LABEL[o.kind]).join(' dan ')} penuh di jam ini, tidak ikut dipesan.
+              </p>
+            )}
+          </div>
+        )}
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
           {sel ? (
             <div key={`${sel.start}-${sel.hours}`} className="min-w-0 animate-[fade-up_.35s_var(--ease-out-expo)]">
@@ -127,7 +194,15 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
                 {jamLabel(sel.start)}–{jamLabel(sel.start + sel.hours)}
                 <span className="font-medium text-ink-soft"> · {sel.hours} jam</span>
               </p>
-              <p className="tabular text-lg leading-tight font-extrabold text-primary-dark">{formatRupiah(total)}</p>
+              <p className="tabular text-lg leading-tight font-extrabold text-primary-dark" aria-live="polite">
+                {formatRupiah(total)}
+              </p>
+              {chosen.length > 0 && (
+                <p className="tabular truncate text-xs text-ink-soft">
+                  Lapangan {formatRupiah(courtTotal)}
+                  {chosen.map((o) => ` + ${SERVICE_LABEL[o.kind]} ${formatRupiah(addonSubtotal(o.pricePerHour, sel.hours))}`).join('')}
+                </p>
+              )}
             </div>
           ) : (
             <p className="text-sm text-ink-soft">
