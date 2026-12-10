@@ -8,12 +8,17 @@ export const contentType = 'image/png';
 
 /** Gambar pratinjau saat link dibagikan: foto bola di kanan, merek dan kalimat utama di kiri. */
 export default async function OpengraphImage() {
-  const photo = await readFile(join(process.cwd(), 'assets/og-ball.jpg'));
+  const asset = (f: string) => readFile(join(process.cwd(), 'assets', f));
+  const [photo, extraBold, medium] = await Promise.all([
+    asset('og-ball.jpg'),
+    asset('PlusJakartaSans-ExtraBold.ttf'),
+    asset('PlusJakartaSans-Medium.ttf'),
+  ]);
   const src = `data:image/jpeg;base64,${photo.toString('base64')}`;
 
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: '#064E3B' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: '#064E3B', fontFamily: 'Jakarta', fontWeight: 500 }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} width={1200} height={630} alt="" style={{ position: 'absolute', inset: 0, objectFit: 'cover' }} />
         <div
@@ -44,6 +49,12 @@ export default async function OpengraphImage() {
         </div>
       </div>
     ),
-    size,
+    {
+      ...size,
+      fonts: [
+        { name: 'Jakarta', data: extraBold, weight: 800, style: 'normal' },
+        { name: 'Jakarta', data: medium, weight: 500, style: 'normal' },
+      ],
+    },
   );
 }
