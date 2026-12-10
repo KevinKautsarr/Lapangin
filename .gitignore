@@ -47,3 +47,6 @@ next-env.d.ts
 
 # impeccable runtime
 /.impeccable/config.local.json
+
+# supabase cli
+/supabase/.temp/
