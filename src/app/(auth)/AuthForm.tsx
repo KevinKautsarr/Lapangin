@@ -3,7 +3,7 @@
 import { useActionState, useRef } from 'react';
 import Link from 'next/link';
 import { CircleAlert, Loader2 } from 'lucide-react';
-import { btnPrimary, btnQuiet, field, label, panel } from '@/components/styles';
+import { btnPrimary, btnQuiet, field, label } from '@/components/styles';
 import { signIn, signUp, type AuthState } from './actions';
 
 interface Props {
@@ -28,7 +28,7 @@ export function AuthForm({ mode, next, demo }: Props) {
 
   return (
     <div className="space-y-5">
-      <form ref={formRef} action={action} className={`${panel} space-y-4 p-5`} noValidate>
+      <form ref={formRef} action={action} className="space-y-4" noValidate>
         <input type="hidden" name="next" value={next} />
         {mode === 'daftar' && (
           <div>
@@ -76,7 +76,7 @@ export function AuthForm({ mode, next, demo }: Props) {
       </form>
 
       {demo && (
-        <section aria-labelledby="demo-title" className="rounded-[14px] border border-dashed border-primary/40 bg-slot-free/40 p-5">
+        <section aria-labelledby="demo-title" className="rounded-xl bg-slot-free/60 p-4">
           <h2 id="demo-title" className="text-[15px] font-bold text-primary-dark">Coba pakai akun demo</h2>
           <p className="mt-1 text-sm text-ink-soft">Langsung masuk tanpa daftar. Data demo bisa direset kapan saja.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">

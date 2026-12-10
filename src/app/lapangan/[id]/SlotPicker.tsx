@@ -78,9 +78,9 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   const freeCount = slots.filter((s) => s.status === 'kosong').length;
 
   return (
-    <div className={serviceOffers.length > 0 ? 'pb-60' : 'pb-36'}>
+    <div className={`${serviceOffers.length > 0 ? 'pb-60' : 'pb-36'} lg:pb-16`}>
       <nav aria-label="Pilih tanggal" className="border-b border-line bg-white">
-        <ol className="mx-auto flex w-full max-w-5xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
+        <ol className="mx-auto flex w-full max-w-6xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
           {dates.map((d) => {
             const c = chipTanggal(d);
             const active = d === tanggal;
@@ -108,7 +108,9 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
         </ol>
       </nav>
 
-      <div className="mx-auto w-full max-w-5xl px-4">
+      {/* Laptop: jadwal di kiri, ringkasan pesanan menempel di kanan. HP: ringkasan jadi bilah bawah. */}
+      <div className="mx-auto w-full max-w-6xl px-4 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
+      <div className="min-w-0">
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <p className="text-sm text-ink-soft">
             {freeCount > 0 ? (
@@ -129,7 +131,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
               {label}
               <span className="text-sm font-medium text-ink-soft">{formatRupiah(price)}/jam</span>
             </h2>
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {items.map((s) => (
                 <SlotTile
                   key={s.hour}
@@ -146,8 +148,15 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
 
       <form
         action={action}
-        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_20px_-12px_rgb(15_23_42/0.25)]"
+        aria-label="Ringkasan pesanan"
+        className="bg-white max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:border-line max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-[0_-6px_20px_-12px_rgb(15_23_42/0.25)] lg:sticky lg:top-6 lg:mt-5 lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-line lg:shadow-[0_14px_40px_-24px_rgb(6_78_59/0.45)]"
       >
+        <div className="hidden border-b border-line bg-page px-5 py-4 lg:block">
+          <h2 className="font-bold text-ink">Pesananmu</h2>
+          <p className="text-sm text-ink-soft">
+            {court.name} · {tanggalLabel(tanggal, today)}
+          </p>
+        </div>
         <input type="hidden" name="court_id" value={court.id} />
         <input type="hidden" name="start_at" value={picked[0]?.startAt ?? ''} />
         <input type="hidden" name="hours" value={sel?.hours ?? 0} />
@@ -155,8 +164,11 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
           <input key={o.kind} type="hidden" name="services" value={o.kind} />
         ))}
         {sel && serviceOffers.length > 0 && (
-          <div className="mx-auto w-full max-w-5xl px-4 pt-3">
-            <div role="group" aria-label="Tambahan, opsional" className="flex gap-2">
+          <div className="mx-auto w-full max-w-5xl px-4 pt-3 lg:max-w-none lg:px-5 lg:pt-4">
+            <p className="mb-2 hidden text-sm font-semibold text-ink lg:block">
+              Tambahan <span className="font-normal text-ink-soft">(opsional)</span>
+            </p>
+            <div role="group" aria-label="Tambahan, opsional" className="flex gap-2 lg:flex-col">
               {serviceOffers.map((o) => {
                 const Icon = SERVICE_ICON[o.kind];
                 const on = o.available && wanted.includes(o.kind);
@@ -167,7 +179,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
                     aria-pressed={on}
                     disabled={!o.available || pending}
                     onClick={() => toggle(o.kind)}
-                    className={`flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors duration-200 disabled:cursor-not-allowed sm:flex-none sm:pr-4 ${
+                    className={`flex min-h-12 min-w-0 flex-1 items-center gap-2.5 rounded-xl border px-3 text-left transition-colors duration-200 disabled:cursor-not-allowed sm:flex-none sm:pr-4 lg:w-full ${
                       on
                         ? 'border-primary-ink bg-slot-free text-slot-free-ink'
                         : o.available
@@ -200,37 +212,60 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
             )}
           </div>
         )}
-        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 lg:max-w-none lg:flex-col lg:items-stretch lg:gap-4 lg:px-5 lg:py-5">
           {sel ? (
-            <div key={`${sel.start}-${sel.hours}`} className="min-w-0 animate-[fade-up_.35s_var(--ease-out-expo)]">
-              <p className="tabular truncate text-[15px] font-bold text-ink">
+            <div key={`${sel.start}-${sel.hours}`} className="flex min-w-0 flex-col animate-[fade-up_.35s_var(--ease-out-expo)]">
+              <p className="tabular truncate text-[15px] font-bold text-ink max-lg:order-1">
                 {jamLabel(sel.start)}–{jamLabel(sel.start + sel.hours)}
                 <span className="font-medium text-ink-soft"> · {sel.hours} jam</span>
               </p>
-              <p className="tabular text-lg leading-tight font-extrabold text-primary-dark" aria-live="polite">
-                {formatRupiah(total)}
-              </p>
               {chosen.length > 0 && (
-                <p className="tabular truncate text-xs text-ink-soft">
+                <p className="tabular truncate text-xs text-ink-soft max-lg:order-3 lg:hidden">
                   Lapangan {formatRibu(courtTotal)}
                   {chosen.map((o) => ` + ${SERVICE_LABEL[o.kind]} ${formatRibu(addonSubtotal(o.pricePerHour, sel.hours))}`).join('')}
                 </p>
               )}
+              <dl className="tabular mt-3 hidden space-y-1.5 border-t border-line pt-3 text-sm text-ink-soft lg:block">
+                <div className="flex justify-between gap-3">
+                  <dt>Lapangan · {sel.hours} jam</dt>
+                  <dd>{formatRupiah(courtTotal)}</dd>
+                </div>
+                {chosen.map((o) => (
+                  <div key={o.kind} className="flex justify-between gap-3">
+                    <dt>{SERVICE_LABEL[o.kind]} · {sel.hours} jam</dt>
+                    <dd>{formatRupiah(addonSubtotal(o.pricePerHour, sel.hours))}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p
+                className="tabular text-lg leading-tight font-extrabold text-primary-dark max-lg:order-2 lg:mt-3 lg:flex lg:items-baseline lg:justify-between lg:text-2xl"
+                aria-live="polite"
+              >
+                <span className="hidden text-base font-bold text-ink lg:inline">Total</span>
+                {formatRupiah(total)}
+              </p>
             </div>
           ) : (
             <p className="text-sm text-ink-soft">
-              {bookable ? 'Belum ada jam dipilih.' : 'Lapangan ini sedang tidak dibuka.'}
+              {bookable ? (
+                <>
+                  Belum ada jam dipilih.
+                  <span className="hidden lg:inline"> Ketuk jam mulai di jadwal, lalu jam terakhir untuk main sampai 3 jam.</span>
+                </>
+              ) : (
+                'Lapangan ini sedang tidak dibuka.'
+              )}
             </p>
           )}
           {sel && (
-            <button type="submit" disabled={pending} className={`${btnPrimary} shrink-0`}>
+            <button type="submit" disabled={pending} className={`${btnPrimary} shrink-0 lg:w-full`}>
               {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
               Booking sekarang
             </button>
           )}
         </div>
         {state.error && (
-          <p role="alert" className="mx-auto mb-3 flex w-[calc(100%-2rem)] max-w-5xl items-start gap-2 rounded-xl bg-danger-bg px-3 py-2 text-sm font-medium text-danger">
+          <p role="alert" className="mx-auto mb-3 flex w-[calc(100%-2rem)] max-w-5xl items-start gap-2 rounded-xl bg-danger-bg lg:mx-5 lg:w-auto px-3 py-2 text-sm font-medium text-danger">
             <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
               {state.error}{' '}
@@ -241,6 +276,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
           </p>
         )}
       </form>
+      </div>
     </div>
   );
 }
@@ -292,4 +328,9 @@ function Legend() {
       <li className={item}><span className={`${sw} bg-slot-taken`} />Terisi</li>
     </ul>
   );
+}
+
+function tanggalLabel(date: string, today: string): string {
+  const c = chipTanggal(date);
+  return `${date === today ? 'Hari ini' : c.hari}, ${c.tgl} ${c.bln}`;
 }

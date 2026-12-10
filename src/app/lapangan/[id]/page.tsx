@@ -51,7 +51,7 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgb(6_78_59/0.8),rgb(6_78_59/0.25)_35%,rgb(6_78_59/0.85)_72%,#064e3b)]" />
           </>
         )}
-        <div className={`mx-auto flex w-full max-w-5xl flex-col px-4 pt-2 pb-5 ${photo ? 'min-h-[236px] justify-between sm:min-h-[320px] sm:pb-7' : ''}`}>
+        <div className={`mx-auto flex w-full max-w-6xl flex-col px-4 pt-2 pb-5 ${photo ? 'min-h-[236px] justify-between sm:min-h-[320px] sm:pb-7 lg:min-h-[280px]' : ''}`}>
           <Link href="/" className="-ml-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-xl px-2 text-sm font-semibold text-white/90 hover:text-white">
             <ArrowLeft className="size-4" aria-hidden /> Semua lapangan
           </Link>
@@ -84,8 +84,8 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
 function JadwalSkeleton() {
   return (
     <div aria-hidden>
-      <div className="h-[236px] bg-primary-dark sm:h-[320px]" />
-      <div className="mx-auto mt-5 grid w-full max-w-5xl grid-cols-3 gap-2 px-4 sm:grid-cols-5">
+      <div className="h-[236px] bg-primary-dark sm:h-[320px] lg:h-[280px]" />
+      <div className="mx-auto mt-5 grid w-full max-w-6xl grid-cols-3 gap-2 px-4 sm:grid-cols-5">
         {Array.from({ length: 15 }, (_, i) => (
           <div key={i} className="h-16 animate-pulse rounded-xl bg-line/60" />
         ))}

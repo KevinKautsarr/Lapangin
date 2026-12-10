@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ChevronRight, Moon, Sun } from 'lucide-react';
+import { CalendarDays, ChevronRight, Clock, Moon, Sun, Timer } from 'lucide-react';
 import { getActiveCourts, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
 import { addDays, wibDateString } from '@/lib/booking/time';
@@ -15,17 +15,26 @@ export default function Beranda() {
     <main className="flex-1">
       <section className="relative overflow-hidden bg-primary-dark text-white">
         <CourtLines className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-[320px] w-[min(900px,180%)] -translate-x-0 text-white/[0.08] max-sm:left-1/2 max-sm:-translate-x-1/2" />
-        <div className="relative mx-auto w-full max-w-5xl px-4 pt-6 pb-16 sm:pt-12 sm:pb-24">
-          <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
-            Mau main jam berapa?
-          </h1>
-          <Suspense fallback={<p className="mt-2 h-6 text-white/70" />}>
-            <Today />
-          </Suspense>
+        <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:pt-12 sm:pb-24 lg:flex lg:items-end lg:justify-between lg:gap-10 lg:pt-14 lg:pb-28">
+          <div>
+            <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[56px]">
+              Mau main jam berapa?
+            </h1>
+            <Suspense fallback={<p className="mt-2 h-6 text-white/70" />}>
+              <Today />
+            </Suspense>
+          </div>
+          {/* Aturan main, ringkas: di laptop mengisi sisi kanan hero, di HP disembunyikan supaya jadwal cepat terlihat. */}
+          <ul className="mt-6 hidden shrink-0 gap-x-8 gap-y-3 text-sm text-white/80 lg:mt-0 lg:grid lg:grid-cols-[auto_auto]">
+            <Fact icon={Clock}>Buka 08.00–23.00 WIB</Fact>
+            <Fact icon={Moon}>Harga malam mulai 17.00</Fact>
+            <Fact icon={CalendarDays}>Pesan sampai 14 hari ke depan</Fact>
+            <Fact icon={Timer}>Jam ditahan 15 menit sampai dibayar</Fact>
+          </ul>
         </div>
       </section>
 
-      <section aria-labelledby="lapangan-title" className="relative mx-auto -mt-10 w-full max-w-5xl px-4 pb-16 sm:-mt-14">
+      <section aria-labelledby="lapangan-title" className="relative mx-auto -mt-10 w-full max-w-6xl px-4 pb-16 sm:-mt-14 lg:-mt-16 lg:pb-20">
         <h2 id="lapangan-title" className="sr-only">Lapangan dan jam kosong hari ini</h2>
         <Suspense fallback={<CourtListSkeleton />}>
           <CourtList />
@@ -65,27 +74,35 @@ async function CourtList() {
   }
 
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-5 lg:space-y-0">
       {boards.map(({ court, free }, i) => {
         const photo = courtPhoto(court.id);
         return (
-        <li key={court.id} className="overflow-hidden rounded-[14px] border border-line bg-white sm:flex">
+        <li
+          key={court.id}
+          className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_10px_30px_-18px_rgb(6_78_59/0.35)] sm:flex lg:flex-col"
+        >
           {photo && (
-            <div className="relative aspect-[5/2] bg-primary-dark sm:aspect-auto sm:w-56 sm:shrink-0 lg:w-64">
+            <Link
+              href={`/lapangan/${court.id}`}
+              tabIndex={-1}
+              aria-hidden
+              className="group relative block aspect-[5/2] overflow-hidden bg-primary-dark sm:aspect-auto sm:w-56 sm:shrink-0 lg:aspect-[16/10] lg:w-full"
+            >
               <Image
                 src={photo.src}
                 alt={photo.alt}
                 fill
-                sizes="(min-width: 1024px) 256px, (min-width: 640px) 224px, 100vw"
-                className="object-cover"
+                sizes="(min-width: 1024px) 384px, (min-width: 640px) 224px, 100vw"
+                className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04]"
                 preload={i === 0}
               />
-            </div>
+            </Link>
           )}
-          <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
             <div className="min-w-0">
-              <h3 className="text-[17px] leading-snug font-bold text-ink">{court.name}</h3>
+              <h3 className="text-[17px] leading-snug font-bold text-ink lg:text-lg">{court.name}</h3>
               <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
                 <span className="inline-flex items-center gap-1">
                   <Sun className="size-3.5" aria-hidden /> {formatRupiah(court.price_day)}/jam
@@ -104,17 +121,23 @@ async function CourtList() {
           </div>
 
           {free.length > 0 ? (
-            <div className="mt-3 flex gap-2 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:px-5 sm:pb-5">
-              {free.map((s) => (
-                <Link
-                  key={s.hour}
-                  href={`/lapangan/${court.id}?jam=${s.hour}`}
-                  aria-label={`Pesan ${court.name} jam ${jamLabel(s.hour)}`}
-                  className="tabular flex min-h-11 shrink-0 items-center rounded-xl bg-slot-free px-3.5 text-[15px] font-bold text-slot-free-ink transition-colors hover:bg-primary-ink hover:text-white"
-                >
-                  {jamLabel(s.hour)}
-                </Link>
-              ))}
+            <div className="mt-3 px-4 pb-4 sm:px-5 sm:pb-5">
+              <p className="mb-2 hidden text-[13px] font-semibold text-ink-soft lg:block">
+                {free.length} jam kosong hari ini
+              </p>
+              {/* HP: geser ke samping. Laptop/tablet: semua jam terlihat tanpa perlu menggeser. */}
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:grid lg:grid-cols-4">
+                {free.map((s) => (
+                  <Link
+                    key={s.hour}
+                    href={`/lapangan/${court.id}?jam=${s.hour}`}
+                    aria-label={`Pesan ${court.name} jam ${jamLabel(s.hour)}`}
+                    className="tabular flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-slot-free px-3.5 text-[15px] font-bold text-slot-free-ink transition-colors hover:bg-primary-ink hover:text-white"
+                  >
+                    {jamLabel(s.hour)}
+                  </Link>
+                ))}
+              </div>
             </div>
           ) : (
             <p className="mt-3 px-4 pb-4 text-sm text-ink-soft sm:px-5 sm:pb-5">
@@ -134,10 +157,19 @@ async function CourtList() {
 
 function CourtListSkeleton() {
   return (
-    <ul className="space-y-3" aria-hidden>
+    <ul className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-5 lg:space-y-0" aria-hidden>
       {[0, 1, 2].map((i) => (
-        <li key={i} className="h-[280px] animate-pulse rounded-[14px] border border-line bg-white sm:h-[132px]" />
+        <li key={i} className="h-[280px] animate-pulse rounded-[14px] border border-line bg-white sm:h-[132px] lg:h-[470px]" />
       ))}
     </ul>
+  );
+}
+
+function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
+  return (
+    <li className="flex items-center gap-2.5">
+      <Icon className="size-4 shrink-0 text-lime" aria-hidden />
+      {children}
+    </li>
   );
 }

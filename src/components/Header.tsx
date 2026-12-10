@@ -12,7 +12,7 @@ const navLink =
 export function Header() {
   return (
     <header className="bg-primary-dark text-white">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-2 px-4">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-2 px-4">
         <Link href="/" className="-ml-1 flex min-h-11 items-center gap-2.5 rounded-xl px-1 text-lg font-extrabold tracking-tight">
           <CourtMark className="h-[22px] w-8 text-lime" />
           Lapangin
