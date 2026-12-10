@@ -68,10 +68,11 @@ async function main() {
   const { data: courts, error } = await admin.from('courts').upsert(COURTS).select().order('name');
   if (error) throw error;
 
-  // Booking contoh: 3 hari terakhir dan besok, semuanya lunas.
+  // Booking contoh: 3 hari terakhir, hari ini (supaya dasbor demo tidak kosong), dan besok; semuanya lunas.
   const today = wibDateString(new Date());
   const plan: Array<[number, number, number, number]> = [
     // [selisih hari, indeks lapangan, jam mulai, durasi]
+    [0, 0, 10, 1], [0, 1, 19, 2], [0, 2, 20, 1],
     [-3, 0, 19, 2], [-3, 1, 20, 1], [-3, 2, 16, 1],
     [-2, 0, 18, 1], [-2, 1, 19, 2], [-2, 2, 10, 1],
     [-1, 0, 20, 2], [-1, 1, 17, 1], [-1, 2, 19, 1], [-1, 1, 9, 1],
