@@ -68,9 +68,9 @@ export function AuthForm({ mode, next, demo }: Props) {
 
         <p className="text-center text-sm text-ink-soft">
           {mode === 'masuk' ? (
-            <>Belum punya akun? <Link href={`/daftar${qs}`} className="font-semibold text-primary underline">Daftar</Link></>
+            <>Belum punya akun? <Link href={`/daftar${qs}`} className="font-semibold text-primary-ink underline">Daftar</Link></>
           ) : (
-            <>Sudah punya akun? <Link href={`/masuk${qs}`} className="font-semibold text-primary underline">Masuk</Link></>
+            <>Sudah punya akun? <Link href={`/masuk${qs}`} className="font-semibold text-primary-ink underline">Masuk</Link></>
           )}
         </p>
       </form>

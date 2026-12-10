@@ -165,7 +165,7 @@ function SlotTile({ slot, selected, disabled, onTap }: { slot: SlotView; selecte
     const label = slot.status === 'terisi' ? 'Terisi' : 'Lewat';
     return (
       <div
-        className={`${base} ${slot.status === 'terisi' ? 'bg-slot-taken text-ink-mute' : 'bg-transparent text-ink-mute/60 ring-1 ring-line ring-inset'}`}
+        className={`${base} ${slot.status === 'terisi' ? 'bg-slot-taken text-ink-soft' : 'bg-transparent text-ink-mute ring-1 ring-line ring-inset'}`}
         aria-label={`${jamLabel(slot.hour)}, ${label.toLowerCase()}`}
       >
         <span className={`text-[17px] leading-tight font-extrabold ${slot.status === 'terisi' ? 'line-through decoration-2' : ''}`}>
@@ -184,11 +184,11 @@ function SlotTile({ slot, selected, disabled, onTap }: { slot: SlotView; selecte
       aria-pressed={selected}
       aria-label={`${jamLabel(slot.hour)}, kosong, ${formatRupiah(slot.price)}`}
       className={`${base} active:scale-[0.97] disabled:cursor-not-allowed ${
-        selected ? 'bg-primary text-white' : 'bg-slot-free text-slot-free-ink hover:bg-[#a7f3d0]'
+        selected ? 'bg-primary-ink text-white' : 'bg-slot-free text-slot-free-ink hover:bg-slot-free-hover'
       }`}
     >
       {time}
-      <span className={`text-xs font-semibold ${selected ? 'text-white/85' : 'text-slot-free-ink/75'}`}>{formatRibu(slot.price)}</span>
+      <span className={`text-xs font-semibold ${selected ? 'text-white' : 'text-slot-free-ink/75'}`}>{formatRibu(slot.price)}</span>
       {selected && <Check className="absolute top-2 right-2 size-4" aria-hidden strokeWidth={3} />}
     </button>
   );
@@ -200,7 +200,7 @@ function Legend() {
   return (
     <ul className="flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-ink-soft" aria-label="Keterangan warna">
       <li className={item}><span className={`${sw} bg-slot-free`} />Kosong</li>
-      <li className={item}><span className={`${sw} bg-primary`} />Dipilih</li>
+      <li className={item}><span className={`${sw} bg-primary-ink`} />Dipilih</li>
       <li className={item}><span className={`${sw} bg-slot-taken`} />Terisi</li>
     </ul>
   );

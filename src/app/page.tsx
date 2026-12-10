@@ -80,7 +80,7 @@ async function CourtList() {
             </div>
             <Link
               href={`/lapangan/${court.id}`}
-              className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-2 text-sm font-semibold text-primary hover:bg-slot-free/50"
+              className="-mr-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-xl px-2 text-sm font-semibold text-primary-ink hover:bg-slot-free/50"
             >
               Jadwal <ChevronRight className="size-4" aria-hidden />
             </Link>
@@ -93,7 +93,7 @@ async function CourtList() {
                   key={s.hour}
                   href={`/lapangan/${court.id}?jam=${s.hour}`}
                   aria-label={`Pesan ${court.name} jam ${jamLabel(s.hour)}`}
-                  className="tabular flex min-h-11 shrink-0 items-center rounded-xl bg-slot-free px-3.5 text-[15px] font-bold text-slot-free-ink transition-colors hover:bg-primary hover:text-white"
+                  className="tabular flex min-h-11 shrink-0 items-center rounded-xl bg-slot-free px-3.5 text-[15px] font-bold text-slot-free-ink transition-colors hover:bg-primary-ink hover:text-white"
                 >
                   {jamLabel(s.hour)}
                 </Link>
@@ -102,7 +102,7 @@ async function CourtList() {
           ) : (
             <p className="mt-3 px-4 pb-4 text-sm text-ink-soft sm:px-5 sm:pb-5">
               Penuh untuk hari ini.{' '}
-              <Link href={`/lapangan/${court.id}?tanggal=${addDays(today, 1)}`} className="font-semibold text-primary underline">
+              <Link href={`/lapangan/${court.id}?tanggal=${addDays(today, 1)}`} className="font-semibold text-primary-ink underline">
                 Lihat besok
               </Link>
             </p>

@@ -45,7 +45,7 @@ export default async function DasborPage({ searchParams }: PageProps<'/pengelola
               defaultValue={date}
               className="tabular min-h-11 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink"
             />
-            <button type="submit" className="min-h-11 rounded-xl bg-primary px-3 text-sm font-semibold text-white hover:bg-primary-hover">
+            <button type="submit" className="min-h-11 rounded-xl bg-primary-ink px-3 text-sm font-semibold text-white hover:bg-primary-dark">
               Lihat
             </button>
           </form>

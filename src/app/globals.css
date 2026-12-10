@@ -3,6 +3,8 @@
 @theme {
   --color-primary: #059669;
   --color-primary-hover: #047857;
+  /* Hijau untuk teks dan latar bertulisan putih: 5.5:1 di atas putih. #059669 tetap untuk garis, bar, dan swatch. */
+  --color-primary-ink: #047857;
   --color-primary-dark: #064e3b;
   --color-lime: #a3e635;
   --color-lime-hover: #bef264;
@@ -14,6 +16,7 @@
   --color-line: #e2e8f0;
   --color-slot-free: #d1fae5;
   --color-slot-free-ink: #064e3b;
+  --color-slot-free-hover: #a7f3d0;
   --color-slot-taken: #e2e8f0;
   --color-wait: #fef3c7;
   --color-wait-ink: #78350f;
@@ -56,6 +59,11 @@ body {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+/* Di area hijau tua, cincin hijau hampir tak terlihat (2.6:1); lime 8:1. */
+.bg-primary-dark :focus-visible {
+  outline-color: var(--color-lime);
 }
 
 input,
