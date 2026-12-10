@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { admin, cleanup, makeCourt, makeUser, tomorrowAt, tomorrowDate, type TestUser } from './helpers';
 
 let a: TestUser;
@@ -70,6 +70,11 @@ describe('create_booking', () => {
 });
 
 describe('kedaluwarsa dan pembayaran', () => {
+  // Akun baru per tes: satu akun maksimal 3 booking menunggu bayar (migrasi protect_demo).
+  beforeEach(async () => {
+    [a, b] = await Promise.all([makeUser(), makeUser()]);
+  });
+
   it('booking kedaluwarsa membuka slot dan tidak bisa dibayar', async () => {
     const court = await makeCourt();
     const first = await book(a, court, 15, 1);

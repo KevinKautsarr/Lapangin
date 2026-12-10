@@ -26,7 +26,10 @@ export interface TestUser {
 const createdUsers: string[] = [];
 const createdCourts: string[] = [];
 
-export async function makeUser(role: 'penyewa' | 'pengelola' = 'penyewa'): Promise<TestUser> {
+export async function makeUser(
+  role: 'penyewa' | 'pengelola' = 'penyewa',
+  opts: { demo?: boolean } = {},
+): Promise<TestUser & { email: string; password: string }> {
   const email = `uji-${randomUUID()}@lapangin.test`;
   const password = randomUUID();
   const { data, error } = await admin.auth.admin.createUser({
@@ -34,6 +37,7 @@ export async function makeUser(role: 'penyewa' | 'pengelola' = 'penyewa'): Promi
     password,
     email_confirm: true,
     user_metadata: { full_name: 'Pengguna Uji' },
+    app_metadata: opts.demo ? { demo: true } : undefined,
   });
   if (error) throw error;
   createdUsers.push(data.user.id);
@@ -44,7 +48,7 @@ export async function makeUser(role: 'penyewa' | 'pengelola' = 'penyewa'): Promi
   const client = anon();
   const { error: signInError } = await client.auth.signInWithPassword({ email, password });
   if (signInError) throw signInError;
-  return { id: data.user.id, client };
+  return { id: data.user.id, client, email, password };
 }
 
 export async function makeCourt(price_day = 100000, price_night = 150000): Promise<string> {
