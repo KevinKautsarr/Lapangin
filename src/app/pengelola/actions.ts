@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { parseCourtForm } from '@/lib/court-form';
+import { parseServiceForm, parseStaffForm } from '@/lib/staff-form';
 
 export interface FormState {
   error?: string;
@@ -28,6 +29,51 @@ export async function toggleCourt(formData: FormData): Promise<void> {
   const active = formData.get('is_active') === 'true';
   const supabase = await createClient();
   await supabase.from('courts').update({ is_active: active }).eq('id', id);
+  revalidatePath('/', 'layout');
+}
+
+const NOT_ADMIN = 'Gagal menyimpan. Pastikan kamu masuk sebagai pengelola.';
+
+export async function saveService(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = parseServiceForm(formData);
+  if ('error' in parsed) return { error: parsed.error };
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('services')
+    .update({ price_per_hour: parsed.value.price_per_hour })
+    .eq('kind', parsed.value.kind)
+    .select('kind');
+  if (error || !data?.length) return { error: NOT_ADMIN };
+  revalidatePath('/', 'layout');
+  return { ok: true };
+}
+
+export async function toggleService(formData: FormData): Promise<void> {
+  const kind = String(formData.get('kind') ?? '');
+  const active = formData.get('is_active') === 'true';
+  const supabase = await createClient();
+  await supabase.from('services').update({ is_active: active }).eq('kind', kind);
+  revalidatePath('/', 'layout');
+}
+
+export async function saveStaff(_: FormState, formData: FormData): Promise<FormState> {
+  const id = String(formData.get('id') ?? '');
+  const parsed = parseStaffForm(formData, { requireKind: !id });
+  if ('error' in parsed) return { error: parsed.error };
+  const supabase = await createClient();
+  const { data, error } = id
+    ? await supabase.from('staff').update({ name: parsed.value.name }).eq('id', id).select('id')
+    : await supabase.from('staff').insert(parsed.value).select('id');
+  if (error || !data?.length) return { error: NOT_ADMIN };
+  revalidatePath('/', 'layout');
+  redirect('/pengelola/staf');
+}
+
+export async function toggleStaff(formData: FormData): Promise<void> {
+  const id = String(formData.get('id') ?? '');
+  const active = formData.get('is_active') === 'true';
+  const supabase = await createClient();
+  await supabase.from('staff').update({ is_active: active }).eq('id', id);
   revalidatePath('/', 'layout');
 }
 

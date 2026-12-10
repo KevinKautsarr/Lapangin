@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { getRevenue } from '@/lib/admin-data';
+import { getAddonRevenue, getRevenue } from '@/lib/admin-data';
 import { wibDateString } from '@/lib/booking/time';
 import { serverNow } from '@/lib/clock';
 import { formatRupiah, formatTanggal } from '@/lib/format';
@@ -28,7 +28,10 @@ export default async function PemasukanPage({ searchParams }: PageProps<'/pengel
   const sp = await searchParams;
   const thisMonth = wibDateString(new Date(await serverNow())).slice(0, 7);
   const ym = typeof sp.bulan === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.bulan) ? sp.bulan : thisMonth;
-  const rows = await getRevenue(`${ym}-01`, lastDay(ym));
+  const [rows, addon] = await Promise.all([
+    getRevenue(`${ym}-01`, lastDay(ym)),
+    getAddonRevenue(`${ym}-01`, lastDay(ym)),
+  ]);
   const total = rows.reduce((s, r) => s + r.total, 0);
   const count = rows.reduce((s, r) => s + r.count, 0);
   const max = Math.max(1, ...rows.map((r) => r.total));
@@ -56,6 +59,9 @@ export default async function PemasukanPage({ searchParams }: PageProps<'/pengel
         <div className="px-4 py-4 sm:px-5">
           <dt className="text-sm font-semibold text-ink-soft">Total bulan ini</dt>
           <dd className="tabular mt-0.5 text-2xl font-extrabold text-primary-dark">{formatRupiah(total)}</dd>
+          {addon > 0 && (
+            <dd className="tabular mt-0.5 text-sm text-ink-soft">Dari tambahan {formatRupiah(addon)}</dd>
+          )}
         </div>
         <div className="px-4 py-4 sm:px-5">
           <dt className="text-sm font-semibold text-ink-soft">Booking lunas</dt>

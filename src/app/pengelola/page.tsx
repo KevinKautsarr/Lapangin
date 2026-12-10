@@ -7,6 +7,9 @@ import { serverNow } from '@/lib/clock';
 import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { CancelButton } from './CancelButton';
+import { sortAddons } from '@/lib/data';
+import { SERVICE_LABEL } from '@/lib/booking/addons';
+import { SERVICE_ICON } from '@/components/ServiceTag';
 
 export const metadata: Metadata = { title: 'Dasbor · Lapangin' };
 
@@ -104,6 +107,20 @@ function BookingRow({ b }: { b: AdminBooking }) {
             <StatusBadge status={b.status} />
             <span className="tabular text-sm text-ink-soft">{formatRupiah(b.total_price)}</span>
           </div>
+          {b.booking_staff?.length > 0 && (
+            <ul className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-soft">
+              {sortAddons(b.booking_staff).map((a) => {
+                const Icon = SERVICE_ICON[a.kind];
+                return (
+                  <li key={a.kind} className="inline-flex items-center gap-1">
+                    <Icon className="size-3 shrink-0" aria-hidden />
+                    <span className="sr-only">{SERVICE_LABEL[a.kind]}:</span>
+                    {a.staff?.name ?? SERVICE_LABEL[a.kind]}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </div>
       </div>
       {cancellable && <CancelButton id={b.id} label={`${b.courts?.name ?? ''} ${time}`} />}
