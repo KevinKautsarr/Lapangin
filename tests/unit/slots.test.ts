@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildSlots, canExtend, nextSelection } from '@/lib/booking/slots';
+import { buildSlots, canExtend, dayState, nextSelection } from '@/lib/booking/slots';
 
 const now = new Date('2026-12-10T07:30:00Z'); // 14.30 WIB
 const court = { price_day: 100000, price_night: 150000 };
@@ -72,5 +72,17 @@ describe('canExtend', () => {
   });
   it('tidak boleh lebih dari 3 jam', () => {
     expect(canExtend(s, 15, 4)).toBe(false);
+  });
+});
+
+describe('dayState', () => {
+  it('buka bila ada jam kosong', () => {
+    expect(dayState([{ status: 'lewat' }, { status: 'kosong' }])).toBe('buka');
+  });
+  it('tutup bila semua jam sudah lewat', () => {
+    expect(dayState([{ status: 'lewat' }, { status: 'lewat' }])).toBe('tutup');
+  });
+  it('penuh bila jam tersisa terisi semua', () => {
+    expect(dayState([{ status: 'lewat' }, { status: 'terisi' }])).toBe('penuh');
   });
 });

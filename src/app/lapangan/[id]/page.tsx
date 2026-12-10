@@ -7,7 +7,7 @@ import { connection } from 'next/server';
 import { ArrowLeft } from 'lucide-react';
 import { getCourt, getStaffSchedule, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
-import { bookableDates, wibDateString } from '@/lib/booking/time';
+import { bookableDates, defaultDate, wibDateString } from '@/lib/booking/time';
 import { SlotPicker, type SlotView } from './SlotPicker';
 
 export default function JadwalPage(props: PageProps<'/lapangan/[id]'>) {
@@ -28,7 +28,7 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
 
   const now = new Date();
   const dates = bookableDates(now);
-  const tanggal = typeof sp.tanggal === 'string' && dates.includes(sp.tanggal) ? sp.tanggal : dates[0];
+  const tanggal = typeof sp.tanggal === 'string' && dates.includes(sp.tanggal) ? sp.tanggal : defaultDate(now);
   const jam = typeof sp.jam === 'string' ? Number(sp.jam) : null;
 
   const photo = courtPhoto(court.id);

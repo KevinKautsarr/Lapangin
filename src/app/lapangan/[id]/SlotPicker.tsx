@@ -8,7 +8,7 @@ import { SERVICE_ICON } from '@/components/ServiceTag';
 import { PitchBackdrop } from '@/components/PitchBackdrop';
 import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
 import type { ServiceKind, StaffSlot } from '@/lib/types';
-import { nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
+import { dayState, nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
 import { NIGHT_START_HOUR } from '@/lib/booking/time';
 import { chipTanggal, formatRibu, formatRupiah, jamLabel } from '@/lib/format';
 import { btnPrimary } from '@/components/styles';
@@ -77,6 +77,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
     { key: 'malam', label: 'Malam', icon: Moon, price: court.price_night, items: slots.filter((s) => s.hour >= NIGHT_START_HOUR) },
   ];
   const freeCount = slots.filter((s) => s.status === 'kosong').length;
+  const nextDate = dates[dates.indexOf(tanggal) + 1];
 
   return (
     <div className={`flex flex-1 flex-col ${serviceOffers.length > 0 ? 'pb-60' : 'pb-36'} lg:pb-0`}>
@@ -119,6 +120,18 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
             {freeCount > 0 ? (
               <>
                 <strong className="font-bold text-ink">{freeCount} jam kosong</strong>. Ketuk jam mulai, lalu jam terakhir untuk main sampai 3 jam.
+              </>
+            ) : dayState(slots) === 'tutup' ? (
+              <>
+                <strong className="font-bold text-ink">Jam di tanggal ini sudah lewat semua.</strong>
+                {nextDate && (
+                  <>
+                    {' '}
+                    <Link href={`/lapangan/${court.id}?tanggal=${nextDate}`} scroll={false} className="font-semibold text-primary-ink underline">
+                      Lihat besok
+                    </Link>
+                  </>
+                )}
               </>
             ) : (
               <strong className="font-bold text-ink">Tidak ada jam kosong di tanggal ini.</strong>

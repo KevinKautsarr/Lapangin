@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { CalendarDays, ChevronRight, Clock, Moon, Sun, Timer } from 'lucide-react';
 import { getActiveCourts, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
-import { addDays, wibDateString } from '@/lib/booking/time';
+import { addDays, defaultDate, wibDateString, wibHourToDate } from '@/lib/booking/time';
 import { formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { CourtLines } from '@/components/CourtLines';
 import { courtPhoto } from '@/lib/court-photos';
@@ -35,7 +35,7 @@ export default function Beranda() {
       </section>
 
       <section aria-labelledby="lapangan-title" className="relative mx-auto -mt-10 w-full max-w-6xl px-4 pb-16 sm:-mt-14 lg:-mt-16 lg:pb-20">
-        <h2 id="lapangan-title" className="sr-only">Lapangan dan jam kosong hari ini</h2>
+        <h2 id="lapangan-title" className="sr-only">Lapangan dan jam kosong</h2>
         <Suspense fallback={<CourtListSkeleton />}>
           <CourtList />
         </Suspense>
@@ -44,11 +44,18 @@ export default function Beranda() {
   );
 }
 
+/** Hari yang ditampilkan beranda: hari ini, atau besok setelah slot terakhir (22.00) lewat. */
+function shownDay(now: Date) {
+  const day = defaultDate(now);
+  return { day, when: day === wibDateString(now) ? 'hari ini' : 'besok' };
+}
+
 async function Today() {
   await connection();
+  const { day, when } = shownDay(new Date());
   return (
     <p className="mt-2 text-[15px] text-white/75">
-      Jam kosong hari ini, {formatTanggal(new Date())}. Ketuk jamnya untuk pesan.
+      Jam kosong {when}, {formatTanggal(wibHourToDate(day, 12))}. Ketuk jamnya untuk pesan.
     </p>
   );
 }
@@ -56,11 +63,11 @@ async function Today() {
 async function CourtList() {
   await connection();
   const now = new Date();
-  const today = wibDateString(now);
+  const { day, when } = shownDay(now);
   const courts = await getActiveCourts();
   const boards = await Promise.all(
     courts.map(async (court) => {
-      const slots = buildSlots(today, court, await getTakenSlots(court.id, today), now);
+      const slots = buildSlots(day, court, await getTakenSlots(court.id, day), now);
       return { court, free: slots.filter((s) => s.status === 'kosong') };
     }),
   );
@@ -123,14 +130,14 @@ async function CourtList() {
           {free.length > 0 ? (
             <div className="mt-3 px-4 pb-4 sm:px-5 sm:pb-5">
               <p className="mb-2 hidden text-[13px] font-semibold text-ink-soft lg:block">
-                {free.length} jam kosong hari ini
+                {free.length} jam kosong {when}
               </p>
               {/* HP: geser ke samping. Laptop/tablet: semua jam terlihat tanpa perlu menggeser. */}
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:grid lg:grid-cols-4">
                 {free.map((s) => (
                   <Link
                     key={s.hour}
-                    href={`/lapangan/${court.id}?jam=${s.hour}`}
+                    href={`/lapangan/${court.id}?tanggal=${day}&jam=${s.hour}`}
                     aria-label={`Pesan ${court.name} jam ${jamLabel(s.hour)}`}
                     className="tabular flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-slot-free px-3.5 text-[15px] font-bold text-slot-free-ink transition-colors hover:bg-primary-ink hover:text-white"
                   >
@@ -141,9 +148,9 @@ async function CourtList() {
             </div>
           ) : (
             <p className="mt-3 px-4 pb-4 text-sm text-ink-soft sm:px-5 sm:pb-5">
-              Penuh untuk hari ini.{' '}
-              <Link href={`/lapangan/${court.id}?tanggal=${addDays(today, 1)}`} className="font-semibold text-primary-ink underline">
-                Lihat besok
+              Penuh untuk {when}.{' '}
+              <Link href={`/lapangan/${court.id}?tanggal=${addDays(day, 1)}`} className="font-semibold text-primary-ink underline">
+                {when === 'hari ini' ? 'Lihat besok' : 'Lihat lusa'}
               </Link>
             </p>
           )}

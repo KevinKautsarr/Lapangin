@@ -42,6 +42,12 @@ export function bookableDates(now: Date): string[] {
   return Array.from({ length: MAX_DAYS_AHEAD }, (_, i) => addDays(today, i));
 }
 
+/** Tanggal yang dibuka pertama kali: hari ini, atau besok bila slot terakhir (22.00) sudah lewat. */
+export function defaultDate(now: Date): string {
+  const today = wibDateString(now);
+  return now.getTime() >= wibHourToDate(today, CLOSE_HOUR - 1).getTime() ? addDays(today, 1) : today;
+}
+
 /** null jika sah; selain itu pesan untuk pengguna. Aturan yang sama ditegakkan di create_booking. */
 export function validateBooking(startAt: Date, hours: number, now: Date): string | null {
   if (!Number.isInteger(hours) || hours < 1 || hours > MAX_HOURS) return 'Durasi 1 sampai 3 jam';

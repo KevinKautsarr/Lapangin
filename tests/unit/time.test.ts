@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookableDates, validateBooking, wibDateString, wibHourToDate } from '@/lib/booking/time';
+import { bookableDates, defaultDate, validateBooking, wibDateString, wibHourToDate } from '@/lib/booking/time';
 
 const now = new Date('2026-12-10T07:30:00Z'); // 14.30 WIB
 
@@ -45,5 +45,15 @@ describe('validateBooking', () => {
   });
   it('menolak jam yang tidak bulat', () => {
     expect(validateBooking(new Date('2026-12-11T03:30:00Z'), 1, now)).toBe('Booking harus mulai tepat di awal jam');
+  });
+});
+
+describe('defaultDate', () => {
+  it('hari ini selama slot 22.00 belum lewat', () => {
+    expect(defaultDate(new Date('2026-12-10T21:59:59+07:00'))).toBe('2026-12-10');
+  });
+  it('besok mulai 22.00 WIB', () => {
+    expect(defaultDate(new Date('2026-12-10T22:00:00+07:00'))).toBe('2026-12-11');
+    expect(defaultDate(new Date('2026-12-10T23:30:00+07:00'))).toBe('2026-12-11');
   });
 });

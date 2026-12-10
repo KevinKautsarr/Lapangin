@@ -59,3 +59,9 @@ export function canExtend(slots: Slot[], startHour: number, hours: number): bool
   }
   return true;
 }
+
+/** Keadaan satu hari: ada jam kosong, penuh dipesan, atau sudah tutup (semua jam lewat). */
+export function dayState(slots: Pick<Slot, 'status'>[]): 'buka' | 'penuh' | 'tutup' {
+  if (slots.some((s) => s.status === 'kosong')) return 'buka';
+  return slots.every((s) => s.status === 'lewat') ? 'tutup' : 'penuh';
+}
