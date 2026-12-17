@@ -52,6 +52,12 @@ export function nextSelection(slots: Slot[], sel: Selection | null, hour: number
   return { start: hour, hours: 1 };
 }
 
+/** Pilihan awal dari tautan (mis. "pesan lagi"): seluruh durasi bila kosong, kalau tidak 1 jam, atau tidak ada. */
+export function initialSelection(slots: Slot[], hour: number, hours: number): Selection | null {
+  if (canExtend(slots, hour, hours)) return { start: hour, hours };
+  return nextSelection(slots, null, hour);
+}
+
 export function canExtend(slots: Slot[], startHour: number, hours: number): boolean {
   if (hours < 1 || hours > MAX_HOURS || startHour + hours > CLOSE_HOUR) return false;
   for (let h = startHour; h < startHour + hours; h++) {

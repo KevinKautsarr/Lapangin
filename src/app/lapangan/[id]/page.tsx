@@ -7,7 +7,8 @@ import { connection } from 'next/server';
 import { ArrowLeft } from 'lucide-react';
 import { getCourt, getStaffSchedule, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
-import { bookableDates, defaultDate, wibDateString } from '@/lib/booking/time';
+import { MAX_HOURS, bookableDates, defaultDate, wibDateString } from '@/lib/booking/time';
+import { parseLayanan } from '@/lib/booking/repeat';
 import { SlotPicker, type SlotView } from './SlotPicker';
 
 export default function JadwalPage(props: PageProps<'/lapangan/[id]'>) {
@@ -30,6 +31,7 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
   const dates = bookableDates(now);
   const tanggal = typeof sp.tanggal === 'string' && dates.includes(sp.tanggal) ? sp.tanggal : defaultDate(now);
   const jam = typeof sp.jam === 'string' ? Number(sp.jam) : null;
+  const durasi = typeof sp.durasi === 'string' ? Number(sp.durasi) : 1;
 
   const photo = courtPhoto(court.id);
   const [taken, schedule] = await Promise.all([getTakenSlots(court.id, tanggal), getStaffSchedule(tanggal)]);
@@ -75,6 +77,8 @@ async function Jadwal({ params, searchParams }: PageProps<'/lapangan/[id]'>) {
         slots={view}
         schedule={schedule}
         initialHour={jam !== null && Number.isInteger(jam) ? jam : null}
+        initialHours={Number.isInteger(durasi) && durasi >= 1 && durasi <= MAX_HOURS ? durasi : 1}
+        initialServices={parseLayanan(sp.layanan)}
         bookable={court.is_active}
       />
     </>

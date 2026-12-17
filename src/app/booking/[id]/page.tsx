@@ -1,17 +1,18 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft, CalendarDays, Clock, MapPin, Navigation } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, Navigation, Repeat } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
 import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
 import { pricePerHour } from '@/lib/booking/pricing';
-import { wibDateString, wibHour } from '@/lib/booking/time';
+import { wibDateString, wibHour, wibHourToDate } from '@/lib/booking/time';
+import { repeatDate, repeatHref } from '@/lib/booking/repeat';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
-import { btnQuiet, panel } from '@/components/styles';
+import { btnQuiet, btnSolid, panel } from '@/components/styles';
 import { directionsUrl, whatsappChatUrl } from '@/lib/venue';
 import { receiptCode } from '@/lib/receipt';
 import { WhatsAppIcon } from '@/components/BrandIcons';
@@ -60,6 +61,15 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
   const isOwner = profile?.id === b.user_id;
   const now = await serverNow();
   const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > now;
+  const upcoming = Date.parse(b.end_at) > now;
+  // Pesan lagi: hari dan jam yang sama, minggu berikutnya yang masih bisa dipesan.
+  const again =
+    b.status === 'lunas' && isOwner
+      ? {
+          href: repeatHref({ court_id: b.court_id, start_at: b.start_at, end_at: b.end_at, kinds: addons.map((a) => a.kind) }, new Date(now)),
+          date: repeatDate(start, new Date(now)),
+        }
+      : null;
 
   return (
     <>
@@ -134,7 +144,7 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
             </p>
           </>
         )}
-        {b.status === 'lunas' && (
+        {b.status === 'lunas' && upcoming && (
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>
@@ -161,6 +171,22 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
             <Navigation className="size-4 text-primary-ink" aria-hidden />
             Petunjuk arah ke lapangan
           </a>
+        )}
+        {again?.href && again.date && (
+          <section aria-labelledby="lagi-title" className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-3 rounded-[14px] border border-line bg-white p-4">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-slot-free text-primary-ink" aria-hidden>
+              <Repeat className="size-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="lagi-title" className="font-bold text-ink">Main lagi di jam yang sama?</h2>
+              <p className="tabular text-sm text-ink-soft">
+                {formatTanggal(wibHourToDate(again.date, firstHour))} · {jamLabel(firstHour)}–{jamLabel(firstHour + hours)}
+              </p>
+            </div>
+            <Link href={again.href} className={`${btnSolid} w-full sm:w-auto`}>
+              Pesan lagi
+            </Link>
+          </section>
         )}
         {isOwner && (
           <p className="mt-4 text-center text-sm text-ink-soft">

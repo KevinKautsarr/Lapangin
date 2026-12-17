@@ -2,11 +2,13 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Repeat } from 'lucide-react';
 import type { Metadata } from 'next';
 import { expireStale, getMyBookings, sortAddons, type BookingWithCourt } from '@/lib/data';
 import { ServiceTag } from '@/components/ServiceTag';
 import { activeAddons } from '@/lib/booking/addons';
+import { repeatDate, repeatHref } from '@/lib/booking/repeat';
+import { chipTanggal } from '@/lib/format';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
 import { formatJam, formatRupiah, formatTanggal } from '@/lib/format';
@@ -51,12 +53,12 @@ async function Lists() {
   return (
     <>
       <Group title="Akan datang" items={upcoming} empty="Tidak ada booking yang akan datang." />
-      <Group title="Riwayat" items={history} empty="Belum ada riwayat." />
+      <Group title="Riwayat" items={history} empty="Belum ada riwayat." now={now} />
     </>
   );
 }
 
-function Group({ title, items, empty }: { title: string; items: BookingWithCourt[]; empty: string }) {
+function Group({ title, items, empty, now }: { title: string; items: BookingWithCourt[]; empty: string; now?: number }) {
   return (
     <section className="mt-7">
       <h2 className="mb-2.5 text-[15px] font-bold text-ink">{title}</h2>
@@ -89,10 +91,34 @@ function Group({ title, items, empty }: { title: string; items: BookingWithCourt
                 </div>
                 <ChevronRight className="size-5 shrink-0 text-ink-mute" aria-hidden />
               </Link>
+              {now !== undefined && b.status === 'lunas' && <Again b={b} now={now} />}
             </li>
           ))}
         </ul>
       )}
     </section>
+  );
+}
+
+/** Riwayat yang sudah dimainkan: pesan lagi di hari dan jam yang sama. */
+function Again({ b, now }: { b: BookingWithCourt; now: number }) {
+  const at = new Date(now);
+  const href = repeatHref(
+    { court_id: b.court_id, start_at: b.start_at, end_at: b.end_at, kinds: sortAddons(b.booking_staff).map((a) => a.kind) },
+    at,
+  );
+  const date = repeatDate(new Date(b.start_at), at);
+  if (!href || !date) return null;
+  const c = chipTanggal(date);
+  return (
+    <div className="-mt-1.5 px-4 pb-3.5">
+      <Link
+        href={href}
+        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-slot-free px-3 text-sm font-semibold text-slot-free-ink transition-colors hover:bg-slot-free-hover"
+      >
+        <Repeat className="size-4" aria-hidden />
+        Pesan lagi · {c.hari}, {c.tgl} {c.bln}
+      </Link>
+    </div>
   );
 }

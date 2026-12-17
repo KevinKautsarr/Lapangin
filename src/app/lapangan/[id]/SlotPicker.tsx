@@ -8,7 +8,7 @@ import { SERVICE_ICON } from '@/components/ServiceTag';
 import { PitchBackdrop } from '@/components/PitchBackdrop';
 import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
 import type { ServiceKind, StaffSlot } from '@/lib/types';
-import { dayState, nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
+import { dayState, initialSelection, nextSelection, type Selection, type Slot, type SlotStatus } from '@/lib/booking/slots';
 import { NIGHT_START_HOUR } from '@/lib/booking/time';
 import { chipTanggal, formatRibu, formatRupiah, jamLabel } from '@/lib/format';
 import { btnPrimary } from '@/components/styles';
@@ -28,21 +28,35 @@ interface Props {
   today: string;
   slots: SlotView[];
   initialHour: number | null;
+  /** Durasi dan layanan dari tautan "pesan lagi". */
+  initialHours?: number;
+  initialServices?: ServiceKind[];
   bookable: boolean;
   schedule: StaffSlot[];
 }
 
-export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, bookable, schedule }: Props) {
+export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, initialHours = 1, initialServices = [], bookable, schedule }: Props) {
   const asSlots = useMemo<Slot[]>(
     () => slots.map((s) => ({ ...s, startAt: new Date(s.startAt) })),
     [slots],
   );
-  const [sel, setSel] = useState<Selection | null>(() =>
-    bookable && initialHour !== null ? nextSelection(asSlots, null, initialHour) : null,
+  const [initialSel] = useState<Selection | null>(() =>
+    bookable && initialHour !== null ? initialSelection(asSlots, initialHour, initialHours) : null,
   );
+  const [sel, setSel] = useState<Selection | null>(initialSel);
+  // Jam yang diminta tautan tidak bisa dipilih utuh: beri tahu, jangan diam-diam memilih yang lain.
+  const missed =
+    bookable && initialHour !== null && (initialSel?.hours ?? 0) < initialHours
+      ? {
+          from: initialHour,
+          to: initialHour + initialHours,
+          kept: initialSel?.hours ?? 0,
+          past: slots.find((s) => s.hour === initialHour)?.status === 'lewat',
+        }
+      : null;
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
 
-  const [wanted, setWanted] = useState<ServiceKind[]>([]);
+  const [wanted, setWanted] = useState<ServiceKind[]>(initialServices);
   // Jam yang sudah lewat dilipat supaya jam kosong langsung terlihat, terutama di HP.
   const [showPast, setShowPast] = useState(false);
 
@@ -145,6 +159,25 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
           </p>
           <Legend />
         </div>
+
+        {missed && (
+          <p role="status" className="mt-4 flex items-start gap-2 rounded-xl bg-wait px-3.5 py-2.5 text-sm text-wait-ink">
+            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              {missed.kept > 0 ? (
+                <>
+                  Jam {jamLabel(missed.from + missed.kept)}–{jamLabel(missed.to)} sudah dipesan orang, jadi baru{' '}
+                  <strong className="font-semibold">{missed.kept} jam</strong> yang terpilih. Tambah jam lain atau ganti tanggal.
+                </>
+              ) : (
+                <>
+                  Jam <strong className="font-semibold">{jamLabel(missed.from)}–{jamLabel(missed.to)}</strong> di tanggal ini{' '}
+                  {missed.past ? 'sudah lewat' : 'sudah dipesan orang'}. Pilih jam lain atau ganti tanggal.
+                </>
+              )}
+            </span>
+          </p>
+        )}
 
         {past.length > 0 && (
           <button
