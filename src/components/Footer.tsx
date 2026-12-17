@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock } from 'lucide-react';
+import { Clock, MapPin } from 'lucide-react';
 import { CourtMark } from './CourtMark';
 
 /** Kaki halaman ringan: jam buka dan asal projek. Tidak ada klaim alamat atau kontak karangan. */
@@ -15,7 +15,12 @@ export function Footer() {
             Buka setiap hari 08.00–23.00 WIB
           </span>
         </div>
-        <p>
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Link href="/#lokasi" className="inline-flex items-center gap-1 font-semibold text-ink hover:text-primary-ink">
+            <MapPin className="size-4 text-ink-mute" aria-hidden />
+            Lokasi
+          </Link>
+          <span>
           Projek portofolio.{' '}
           <Link
             href="https://github.com/KevinKautsarr/Lapangin"
@@ -23,6 +28,7 @@ export function Footer() {
           >
             Lihat kodenya di GitHub
           </Link>
+          </span>
         </p>
       </div>
     </footer>

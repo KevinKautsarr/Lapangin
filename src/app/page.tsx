@@ -8,6 +8,7 @@ import { buildSlots } from '@/lib/booking/slots';
 import { addDays, defaultDate, wibDateString, wibHourToDate } from '@/lib/booking/time';
 import { formatRibu, formatTanggal, jamLabel } from '@/lib/format';
 import { CourtLines } from '@/components/CourtLines';
+import { LocationSection } from '@/components/LocationSection';
 import { courtPhoto } from '@/lib/court-photos';
 
 export default function Beranda() {
@@ -40,6 +41,8 @@ export default function Beranda() {
           <CourtList />
         </Suspense>
       </section>
+
+      <LocationSection />
     </main>
   );
 }

@@ -1,0 +1,68 @@
+import { Clock, ExternalLink, MapPin, Navigation } from 'lucide-react';
+import { coordsLabel, directionsUrl, mapEmbedUrl, openMapUrl } from '@/lib/venue';
+import { btnQuiet } from './styles';
+import { CopyCoords } from './CopyCoords';
+
+/** Lokasi lapangan: peta di kanan (laptop) atau di atas (HP), cara ke sana di sisi lain. */
+export function LocationSection() {
+  return (
+    <section id="lokasi" aria-labelledby="lokasi-title" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 pb-16 lg:pb-20">
+      <div className="overflow-hidden rounded-[20px] border border-line bg-white shadow-card lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="relative aspect-[4/3] bg-slot-free sm:aspect-[16/9] lg:order-2 lg:aspect-auto lg:min-h-[440px]">
+          <iframe
+            src={mapEmbedUrl()}
+            title="Peta lokasi Lapangin di Google Maps"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="absolute inset-0 size-full border-0"
+            allowFullScreen
+          />
+        </div>
+
+        <div className="flex flex-col p-5 sm:p-8 lg:order-1">
+          <span className="grid size-11 place-items-center rounded-xl bg-slot-free text-primary-ink" aria-hidden>
+            <MapPin className="size-5" />
+          </span>
+          <h2 id="lokasi-title" className="mt-4 text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-ink text-balance sm:text-3xl">
+            Datang ke lapangan
+          </h2>
+          <p className="mt-2 max-w-[42ch] text-pretty text-ink-soft">
+            Satu lokasi, tiga lapangan. Buka petunjuk arah dari tempatmu sekarang, atau kirim titiknya ke teman satu tim.
+          </p>
+
+          <dl className="mt-6 divide-y divide-line border-y border-line text-sm">
+            <div className="flex items-center gap-3 py-3">
+              <dt className="sr-only">Jam buka</dt>
+              <Clock className="size-[18px] shrink-0 text-ink-mute" aria-hidden />
+              <dd className="text-ink">Buka setiap hari 08.00–23.00 WIB</dd>
+            </div>
+            <div className="flex items-center gap-3 py-3">
+              <dt className="sr-only">Titik peta</dt>
+              <MapPin className="size-[18px] shrink-0 text-ink-mute" aria-hidden />
+              <dd className="tabular flex flex-1 items-center justify-between gap-2 text-ink">
+                {coordsLabel()}
+                <CopyCoords text={coordsLabel()} />
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row lg:mt-auto lg:flex-col lg:pt-6">
+            <a
+              href={directionsUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-[14px] bg-primary-dark px-5 text-[15px] font-bold text-white transition-colors duration-200 hover:bg-primary-ink active:translate-y-px"
+            >
+              <Navigation className="size-[18px]" aria-hidden />
+              Petunjuk arah
+            </a>
+            <a href={openMapUrl()} target="_blank" rel="noopener noreferrer" className={`${btnQuiet} min-h-12 flex-1`}>
+              Buka di Google Maps
+              <ExternalLink className="size-4 text-ink-mute" aria-hidden />
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

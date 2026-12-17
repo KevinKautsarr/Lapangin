@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft, CalendarDays, Clock, MapPin } from 'lucide-react';
+import { ArrowLeft, CalendarDays, Clock, MapPin, Navigation } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
 import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
@@ -12,6 +12,7 @@ import { wibDateString, wibHour } from '@/lib/booking/time';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { btnQuiet, panel } from '@/components/styles';
+import { directionsUrl } from '@/lib/venue';
 import { Countdown } from './Countdown';
 import { BookingActions } from './BookingActions';
 
@@ -134,6 +135,17 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>
+        )}
+        {(b.status === 'lunas' || waiting) && (
+          <a
+            href={directionsUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${btnQuiet} mt-3 w-full`}
+          >
+            <Navigation className="size-4 text-primary-ink" aria-hidden />
+            Petunjuk arah ke lapangan
+          </a>
         )}
         {(b.status === 'batal' || b.status === 'kedaluwarsa') && (
           <Link href={`/lapangan/${b.court_id}?tanggal=${wibDateString(start)}`} className={`${btnQuiet} w-full`}>
