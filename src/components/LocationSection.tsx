@@ -1,5 +1,6 @@
 import { Clock, ExternalLink, MapPin, Navigation } from 'lucide-react';
-import { CONTACT, coordsLabel, directionsUrl, instagramUrl, mapEmbedUrl, openMapUrl, whatsappChatUrl } from '@/lib/venue';
+import { CONTACT, coordsLabel, directionsUrl, instagramUrl, openMapUrl, whatsappChatUrl } from '@/lib/venue';
+import { VenueMap } from './VenueMap';
 import { InstagramIcon, WhatsAppIcon } from './BrandIcons';
 import { btnQuiet } from './styles';
 import { CopyCoords } from './CopyCoords';
@@ -9,19 +10,7 @@ export function LocationSection() {
   return (
     <section id="lokasi" aria-labelledby="lokasi-title" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 pb-16 lg:pb-20">
       <div className="overflow-hidden rounded-[20px] border border-line bg-white shadow-card lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        {/* Tinggi pasti (bukan aspect-ratio + absolute) supaya peta Google tidak terkunci di ukuran kecil saat dimuat. */}
-        <div className="relative h-[300px] bg-slot-free sm:h-[360px] lg:order-2 lg:h-auto lg:min-h-[440px]">
-          <iframe
-            width="100%"
-            height="100%"
-            src={mapEmbedUrl()}
-            title="Peta lokasi Lapangin di Google Maps"
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-            className="block h-full w-full border-0 lg:absolute lg:inset-0"
-            allowFullScreen
-          />
-        </div>
+        <VenueMap className="h-[300px] sm:h-[360px] lg:order-2 lg:h-auto lg:min-h-[440px]" />
 
         <div className="flex flex-col p-5 sm:p-8 lg:order-1">
           <span className="grid size-11 place-items-center rounded-xl bg-slot-free text-primary-ink" aria-hidden>

@@ -15,10 +15,6 @@ export function openMapUrl(): string {
   return `https://www.google.com/maps/search/?api=1&query=${q}`;
 }
 
-export function mapEmbedUrl(): string {
-  return `https://maps.google.com/maps?q=${q}&z=16&hl=id&output=embed`;
-}
-
 export function coordsLabel(): string {
   return `${VENUE.lat.toFixed(5)}, ${VENUE.lng.toFixed(5)}`;
 }
