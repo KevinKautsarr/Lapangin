@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft, CalendarDays, Clock, MapPin, Navigation, Repeat } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CalendarPlus, Clock, MapPin, Navigation, Repeat } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
 import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
@@ -10,6 +10,7 @@ import { serverNow } from '@/lib/clock';
 import { pricePerHour } from '@/lib/booking/pricing';
 import { wibDateString, wibHour, wibHourToDate } from '@/lib/booking/time';
 import { repeatDate, repeatHref } from '@/lib/booking/repeat';
+import { googleCalendarUrl } from '@/lib/calendar';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { btnQuiet, btnSolid, panel } from '@/components/styles';
@@ -148,6 +149,23 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>
+        )}
+        {b.status === 'lunas' && isOwner && upcoming && (
+          <section aria-labelledby="kalender-title" className="mt-3 rounded-[14px] border border-line bg-white p-4">
+            <h2 id="kalender-title" className="flex items-center gap-2 text-sm font-bold text-ink">
+              <CalendarPlus className="size-4 text-primary-ink" aria-hidden />
+              Masukkan ke kalender
+            </h2>
+            <p className="mt-0.5 text-[13px] text-ink-soft">Ada pengingat 2 jam sebelum main.</p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <a href={googleCalendarUrl({ id: b.id, start_at: b.start_at, end_at: b.end_at, courtName: b.courts?.name ?? 'Lapangan' })} target="_blank" rel="noopener noreferrer" className={btnQuiet}>
+                Google Kalender
+              </a>
+              <a href={`/booking/${b.id}/kalender`} download className={btnQuiet}>
+                Apple / lainnya
+              </a>
+            </div>
+          </section>
         )}
         {b.status === 'lunas' && isOwner && (
           <ReceiptCard
