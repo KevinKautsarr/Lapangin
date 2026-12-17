@@ -13,6 +13,7 @@ import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { btnQuiet, panel } from '@/components/styles';
 import { directionsUrl } from '@/lib/venue';
+import { ReceiptCard } from './ReceiptCard';
 import { Countdown } from './Countdown';
 import { BookingActions } from './BookingActions';
 
@@ -135,6 +136,18 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>
+        )}
+        {b.status === 'lunas' && isOwner && (
+          <ReceiptCard
+            data={{
+              id: b.id,
+              start_at: b.start_at,
+              end_at: b.end_at,
+              total_price: b.total_price,
+              courtName: b.courts?.name ?? 'Lapangan',
+              addons: addons.map((a) => ({ kind: a.kind, subtotal: a.subtotal })),
+            }}
+          />
         )}
         {(b.status === 'lunas' || waiting) && (
           <a
