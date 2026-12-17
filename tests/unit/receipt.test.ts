@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { receiptCode, receiptFilename, receiptLines, receiptShareText } from '@/lib/receipt';
+import { receiptCode, receiptFilename, receiptLines, receiptShareText, whatsappShareUrl } from '@/lib/receipt';
 
 const booking = {
   id: 'b8647b96-640e-4673-8c70-3b1928418550',
@@ -29,5 +29,8 @@ describe('bukti pembayaran', () => {
     expect(t).toContain('Jumat, 11 Des 2026');
     expect(t).toContain('19.00–21.00');
     expect(t).toContain('LPG-B8647B96');
+  });
+  it('tautan WhatsApp membawa teks yang di-encode', () => {
+    expect(whatsappShareUrl('Main jam 19.00 & seru')).toBe('https://wa.me/?text=Main%20jam%2019.00%20%26%20seru');
   });
 });

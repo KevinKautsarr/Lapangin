@@ -22,3 +22,20 @@ export function mapEmbedUrl(): string {
 export function coordsLabel(): string {
   return `${VENUE.lat.toFixed(5)}, ${VENUE.lng.toFixed(5)}`;
 }
+
+/**
+ * Kontak pengelola (tautan statis). GANTI dengan nomor WhatsApp dan akun Instagram asli lapangan.
+ * Nomor WA ditulis format internasional tanpa "+" dan tanpa 0 di depan: 0812... → 62812...
+ */
+export const CONTACT = {
+  whatsapp: '6280000000000',
+  instagram: 'lapangin.futsal',
+} as const;
+
+export function whatsappChatUrl(message: string): string {
+  return `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(message)}`;
+}
+
+export function instagramUrl(): string {
+  return `https://www.instagram.com/${CONTACT.instagram}/`;
+}

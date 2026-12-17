@@ -1,5 +1,6 @@
 import { Clock, ExternalLink, MapPin, Navigation } from 'lucide-react';
-import { coordsLabel, directionsUrl, mapEmbedUrl, openMapUrl } from '@/lib/venue';
+import { CONTACT, coordsLabel, directionsUrl, instagramUrl, mapEmbedUrl, openMapUrl, whatsappChatUrl } from '@/lib/venue';
+import { InstagramIcon, WhatsAppIcon } from './BrandIcons';
 import { btnQuiet } from './styles';
 import { CopyCoords } from './CopyCoords';
 
@@ -45,6 +46,19 @@ export function LocationSection() {
               <dd className="tabular flex flex-1 items-center justify-between gap-2 text-ink">
                 {coordsLabel()}
                 <CopyCoords text={coordsLabel()} />
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+              <dt className="text-ink-soft">Tanya dulu?</dt>
+              <dd className="flex flex-wrap gap-2">
+                <a href={whatsappChatUrl('Halo, saya mau tanya soal lapangan di Lapangin.')} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink transition-colors hover:border-ink-mute/40 hover:bg-page">
+                  <WhatsAppIcon className="size-4 text-whatsapp" />
+                  WhatsApp
+                </a>
+                <a href={instagramUrl()} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-sm font-semibold text-ink transition-colors hover:border-ink-mute/40 hover:bg-page">
+                  <InstagramIcon className="size-4 text-instagram" />
+                  @{CONTACT.instagram}
+                </a>
               </dd>
             </div>
           </dl>

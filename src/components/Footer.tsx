@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Clock, MapPin } from 'lucide-react';
 import { CourtMark } from './CourtMark';
+import { InstagramIcon, WhatsAppIcon } from './BrandIcons';
+import { instagramUrl, whatsappChatUrl } from '@/lib/venue';
 
 /** Kaki halaman ringan: jam buka dan asal projek. Tidak ada klaim alamat atau kontak karangan. */
 export function Footer() {
@@ -16,6 +18,12 @@ export function Footer() {
           </span>
         </div>
         <p className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <a href={whatsappChatUrl('Halo, saya mau tanya soal lapangan di Lapangin.')} target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp pengelola" className="-m-2 grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-page hover:text-whatsapp">
+            <WhatsAppIcon className="size-5" />
+          </a>
+          <a href={instagramUrl()} target="_blank" rel="noopener noreferrer" aria-label="Instagram Lapangin" className="-m-2 grid size-11 place-items-center rounded-xl text-ink-soft hover:bg-page hover:text-instagram">
+            <InstagramIcon className="size-5" />
+          </a>
           <Link href="/#lokasi" className="inline-flex items-center gap-1 font-semibold text-ink hover:text-primary-ink">
             <MapPin className="size-4 text-ink-mute" aria-hidden />
             Lokasi

@@ -44,3 +44,8 @@ export function receiptShareText(b: ReceiptData): string {
     `Kode booking: ${receiptCode(b.id)}`,
   ].join('\n');
 }
+
+/** Pilih kontak sendiri di WhatsApp; teksnya sudah terisi. */
+export function whatsappShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}

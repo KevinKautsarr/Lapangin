@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VENUE, coordsLabel, directionsUrl, mapEmbedUrl, openMapUrl } from '@/lib/venue';
+import { CONTACT, VENUE, coordsLabel, directionsUrl, instagramUrl, mapEmbedUrl, openMapUrl, whatsappChatUrl } from '@/lib/venue';
 
 describe('venue', () => {
   it('titik lokasi sesuai koordinat lapangan', () => {
@@ -15,5 +15,15 @@ describe('venue', () => {
   });
   it('label koordinat dibulatkan 5 desimal', () => {
     expect(coordsLabel()).toBe('-6.95215, 110.23580');
+  });
+});
+
+describe('kontak', () => {
+  it('chat WhatsApp ke nomor pengelola dengan pesan pembuka', () => {
+    expect(whatsappChatUrl('Halo')).toBe(`https://wa.me/${CONTACT.whatsapp}?text=Halo`);
+    expect(CONTACT.whatsapp).toMatch(/^62\d+$/);
+  });
+  it('profil Instagram dari nama akun', () => {
+    expect(instagramUrl()).toBe(`https://www.instagram.com/${CONTACT.instagram}/`);
   });
 });

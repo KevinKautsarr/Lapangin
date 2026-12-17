@@ -22,6 +22,9 @@
   --color-wait-ink: #78350f;
   --color-danger: #b91c1c;
   --color-danger-bg: #fee2e2;
+  /* Warna merek, hanya untuk ikon tautan WhatsApp dan Instagram. */
+  --color-whatsapp: #128c4a;
+  --color-instagram: #c13584;
 
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 

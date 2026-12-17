@@ -12,7 +12,9 @@ import { wibDateString, wibHour } from '@/lib/booking/time';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
 import { StatusBadge } from '@/components/StatusBadge';
 import { btnQuiet, panel } from '@/components/styles';
-import { directionsUrl } from '@/lib/venue';
+import { directionsUrl, whatsappChatUrl } from '@/lib/venue';
+import { receiptCode } from '@/lib/receipt';
+import { WhatsAppIcon } from '@/components/BrandIcons';
 import { ReceiptCard } from './ReceiptCard';
 import { Countdown } from './Countdown';
 import { BookingActions } from './BookingActions';
@@ -159,6 +161,20 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
             <Navigation className="size-4 text-primary-ink" aria-hidden />
             Petunjuk arah ke lapangan
           </a>
+        )}
+        {isOwner && (
+          <p className="mt-4 text-center text-sm text-ink-soft">
+            Ada pertanyaan soal booking ini?{' '}
+            <a
+              href={whatsappChatUrl(`Halo, saya mau tanya soal booking ${receiptCode(b.id)}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-semibold text-primary-ink underline underline-offset-2"
+            >
+              <WhatsAppIcon className="size-4 text-whatsapp" />
+              Chat pengelola
+            </a>
+          </p>
         )}
         {(b.status === 'batal' || b.status === 'kedaluwarsa') && (
           <Link href={`/lapangan/${b.court_id}?tanggal=${wibDateString(start)}`} className={`${btnQuiet} w-full`}>

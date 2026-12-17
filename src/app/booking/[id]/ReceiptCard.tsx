@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Download, Share2 } from 'lucide-react';
+import { InstagramIcon, WhatsAppIcon } from '@/components/BrandIcons';
 import { btnQuiet, btnSolid } from '@/components/styles';
-import { receiptCode, receiptFilename, receiptShareText, type ReceiptData } from '@/lib/receipt';
+import { receiptCode, receiptFilename, receiptShareText, whatsappShareUrl, type ReceiptData } from '@/lib/receipt';
 
 /**
  * Bukti pembayaran: pratinjau gambar, unduh, dan bagikan.
- * HP: tombol Bagikan memakai lembar bagi bawaan dengan gambarnya.
+ * HP: tombol Bagikan memakai lembar bagi bawaan (bisa ke WhatsApp, Instagram Story, dll.) dengan gambarnya.
+ * Laptop/peramban tanpa dukungan berbagi file: Instagram mengunduh gambar lalu membuka Instagram.
  */
 export function ReceiptCard({ data }: { data: ReceiptData }) {
   const src = `/booking/${data.id}/bukti`;
@@ -27,6 +29,13 @@ export function ReceiptCard({ data }: { data: ReceiptData }) {
     return new File([await res.blob()], filename, { type: 'image/png' });
   }
 
+  function download() {
+    const a = document.createElement('a');
+    a.href = `${src}?unduh`;
+    a.download = filename;
+    a.click();
+  }
+
   async function shareFile() {
     try {
       await navigator.share({ files: [await imageFile()], title: 'Bukti pembayaran Lapangin', text: receiptShareText(data) });
@@ -34,6 +43,16 @@ export function ReceiptCard({ data }: { data: ReceiptData }) {
       if ((e as Error).name !== 'AbortError') setNote('Gagal membagikan. Coba unduh gambarnya.');
     }
   }
+
+  async function toInstagram() {
+    if (canShareFile) return shareFile();
+    download();
+    setNote('Gambar diunduh. Unggah dari galeri ke Story atau Feed Instagram.');
+    window.open('https://www.instagram.com/', '_blank', 'noopener,noreferrer');
+  }
+
+  const social =
+    'inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[14px] border border-line bg-white px-3 text-sm font-semibold text-ink transition-colors duration-200 hover:border-ink-mute/40 hover:bg-page';
 
   return (
     <section aria-labelledby="bukti-title" className="mt-5 overflow-hidden rounded-[14px] border border-line bg-white">
@@ -65,6 +84,16 @@ export function ReceiptCard({ data }: { data: ReceiptData }) {
             )}
           </div>
         </div>
+      </div>
+      <div className="flex gap-2 border-t border-line bg-page px-4 py-3">
+        <a href={whatsappShareUrl(receiptShareText(data))} target="_blank" rel="noopener noreferrer" className={social}>
+          <WhatsAppIcon className="size-[18px] text-whatsapp" />
+          WhatsApp
+        </a>
+        <button type="button" onClick={toInstagram} className={social}>
+          <InstagramIcon className="size-[18px] text-instagram" />
+          Instagram
+        </button>
       </div>
       {note && (
         <p role="status" className="border-t border-line px-4 py-2.5 text-[13px] text-ink-soft">
