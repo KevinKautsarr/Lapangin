@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Check, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
+import { Check, ChevronDown, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
 import { SERVICE_ICON } from '@/components/ServiceTag';
 import { PitchBackdrop } from '@/components/PitchBackdrop';
 import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
@@ -43,6 +43,8 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
   const [state, action, pending] = useActionState<BookingState, FormData>(createBooking, {});
 
   const [wanted, setWanted] = useState<ServiceKind[]>([]);
+  // Jam yang sudah lewat dilipat supaya jam kosong langsung terlihat, terutama di HP.
+  const [showPast, setShowPast] = useState(false);
 
   // Kalah cepat atau layanan baru dinonaktifkan: lepas centangnya, lalu muat ulang jadwal staf.
   const router = useRouter();
@@ -77,6 +79,10 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
     { key: 'malam', label: 'Malam', icon: Moon, price: court.price_night, items: slots.filter((s) => s.hour >= NIGHT_START_HOUR) },
   ];
   const freeCount = slots.filter((s) => s.status === 'kosong').length;
+  const past = slots.filter((s) => s.status === 'lewat');
+  const visible = (items: SlotView[]) => (showPast ? items : items.filter((s) => s.status !== 'lewat'));
+  const freePrices = slots.filter((s) => s.status === 'kosong').map((s) => s.price);
+  const fromPrice = freePrices.length > 0 ? Math.min(...freePrices) : null;
   const nextDate = dates[dates.indexOf(tanggal) + 1];
 
   return (
@@ -140,7 +146,25 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
           <Legend />
         </div>
 
-        {groups.map(({ key, label, icon: Icon, price, items }) => (
+        {past.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowPast((v) => !v)}
+            aria-expanded={showPast}
+            className="tabular mt-5 flex min-h-11 w-full items-center justify-between gap-3 rounded-xl border border-dashed border-line bg-white/75 px-3.5 text-left text-sm text-ink-soft transition-colors hover:border-ink-mute/50"
+          >
+            <span>
+              <strong className="font-semibold text-ink">{past.length} jam sudah lewat</strong>{' '}
+              {jamLabel(past[0].hour)}–{jamLabel(past[past.length - 1].hour + 1)}
+            </span>
+            <span className="inline-flex items-center gap-1 font-semibold text-primary-ink">
+              {showPast ? 'Sembunyikan' : 'Tampilkan'}
+              <ChevronDown className={`size-4 transition-transform ${showPast ? 'rotate-180' : ''}`} aria-hidden />
+            </span>
+          </button>
+        )}
+
+        {groups.filter(({ items }) => visible(items).length > 0).map(({ key, label, icon: Icon, price, items }) => (
           <section key={key} aria-labelledby={`grup-${key}`} className="mt-6">
             <h2 id={`grup-${key}`} className="mb-2.5 flex items-baseline gap-2 text-[15px] font-bold text-ink">
               <Icon className="size-4 self-center text-ink-soft" aria-hidden />
@@ -148,7 +172,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
               <span className="text-sm font-medium text-ink-soft">{formatRupiah(price)}/jam</span>
             </h2>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {items.map((s) => (
+              {visible(items).map((s) => (
                 <SlotTile
                   key={s.hour}
                   slot={s}
@@ -164,6 +188,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
 
       <form
         action={action}
+        data-bottom-bar
         aria-label="Ringkasan pesanan"
         className="bg-white max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:border-t max-lg:border-line max-lg:pb-[env(safe-area-inset-bottom)] max-lg:shadow-bar lg:sticky lg:top-6 lg:mt-5 lg:overflow-hidden lg:rounded-[14px] lg:border lg:border-line lg:shadow-panel"
       >
@@ -263,11 +288,19 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, b
             </div>
           ) : (
             <div className="text-sm text-ink-soft">
-              <p>
+              {/* HP: bilah bawah selalu menunjukkan harga, bukan hanya "belum ada jam dipilih". */}
+              {bookable && fromPrice !== null && (
+                <p className="tabular lg:hidden">
+                  <span className="text-ink-soft">Mulai </span>
+                  <strong className="text-lg font-extrabold text-primary-dark">{formatRibu(fromPrice)}</strong>
+                  <span className="text-ink-soft">/jam</span>
+                </p>
+              )}
+              <p className={bookable && fromPrice !== null ? 'max-lg:text-xs' : ''}>
                 {bookable ? (
                   <>
-                    Belum ada jam dipilih.
-                    <span className="hidden lg:inline"> Ketuk jam mulai di jadwal, lalu jam terakhir untuk main sampai 3 jam.</span>
+                    <span className="lg:hidden">{fromPrice !== null ? 'Ketuk jam kosong di jadwal untuk mulai.' : 'Belum ada jam dipilih.'}</span>
+                    <span className="hidden lg:inline">Belum ada jam dipilih. Ketuk jam mulai di jadwal, lalu jam terakhir untuk main sampai 3 jam.</span>
                   </>
                 ) : (
                   'Lapangan ini sedang tidak dibuka.'

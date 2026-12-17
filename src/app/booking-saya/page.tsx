@@ -61,7 +61,14 @@ function Group({ title, items, empty }: { title: string; items: BookingWithCourt
     <section className="mt-7">
       <h2 className="mb-2.5 text-[15px] font-bold text-ink">{title}</h2>
       {items.length === 0 ? (
-        <p className="text-sm text-ink-soft">{empty}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-dashed border-line bg-white px-4 py-4 text-sm text-ink-soft">
+          <p>{empty}</p>
+          {title === 'Akan datang' && (
+            <Link href="/" className="inline-flex min-h-11 items-center rounded-xl bg-slot-free px-4 font-semibold text-slot-free-ink hover:bg-slot-free-hover">
+              Cari jam kosong
+            </Link>
+          )}
+        </div>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-white">
           {items.map((b) => (

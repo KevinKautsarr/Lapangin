@@ -6,7 +6,7 @@ import { CalendarDays, ChevronRight, Clock, Moon, Sun, Timer } from 'lucide-reac
 import { getActiveCourts, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
 import { addDays, defaultDate, wibDateString, wibHourToDate } from '@/lib/booking/time';
-import { formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
+import { formatRibu, formatTanggal, jamLabel } from '@/lib/format';
 import { CourtLines } from '@/components/CourtLines';
 import { courtPhoto } from '@/lib/court-photos';
 
@@ -20,7 +20,7 @@ export default function Beranda() {
             <h1 className="text-[34px] leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl lg:text-[56px]">
               Mau main jam berapa?
             </h1>
-            <Suspense fallback={<p className="mt-2 h-6 text-white/70" />}>
+            <Suspense fallback={<p className="mt-3 h-6 text-white/70 sm:mt-4" />}>
               <Today />
             </Suspense>
           </div>
@@ -54,7 +54,7 @@ async function Today() {
   await connection();
   const { day, when } = shownDay(new Date());
   return (
-    <p className="mt-2 text-[15px] text-white/75">
+    <p className="mt-3 text-[15px] text-white/75 sm:mt-4">
       Jam kosong {when}, {formatTanggal(wibHourToDate(day, 12))}. Ketuk jamnya untuk pesan.
     </p>
   );
@@ -84,6 +84,7 @@ async function CourtList() {
     <ul className="space-y-3 lg:grid lg:grid-cols-3 lg:gap-5 lg:space-y-0">
       {boards.map(({ court, free }, i) => {
         const photo = courtPhoto(court.id);
+        const status = free.length > 0 ? `${free.length} jam kosong ${when}` : `Penuh ${when}`;
         return (
         <li
           key={court.id}
@@ -104,18 +105,25 @@ async function CourtList() {
                 className="object-cover transition-transform duration-700 ease-[var(--ease-out-expo)] group-hover:scale-[1.04] motion-reduce:group-hover:scale-100"
                 preload={i === 0}
               />
+              {/* Status hari itu langsung di foto, seperti lencana di kartu penginapan. */}
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold text-ink shadow-card">
+                <span className={`size-2 rounded-full ${free.length > 0 ? 'bg-primary' : 'bg-ink-mute'}`} />
+                {status}
+              </span>
             </Link>
           )}
           <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-5 sm:pt-5">
             <div className="min-w-0">
               <h3 className="text-[17px] leading-snug font-bold text-ink lg:text-lg">{court.name}</h3>
-              <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
+              <p className="tabular mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
                 <span className="inline-flex items-center gap-1">
-                  <Sun className="size-3.5" aria-hidden /> {formatRupiah(court.price_day)}/jam
+                  <Sun className="size-3.5" aria-label="Siang" />
+                  <span><strong className="font-bold text-ink">{formatRibu(court.price_day)}</strong>/jam</span>
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Moon className="size-3.5" aria-hidden /> {formatRupiah(court.price_night)}/jam
+                  <Moon className="size-3.5" aria-label="Malam" />
+                  <span><strong className="font-bold text-ink">{formatRibu(court.price_night)}</strong>/jam</span>
                 </span>
               </p>
             </div>
@@ -129,9 +137,7 @@ async function CourtList() {
 
           {free.length > 0 ? (
             <div className="mt-3 px-4 pb-4 sm:px-5 sm:pb-5">
-              <p className="mb-2 hidden text-[13px] font-semibold text-ink-soft lg:block">
-                {free.length} jam kosong {when}
-              </p>
+              {!photo && <p className="mb-2 text-[13px] font-semibold text-ink-soft">{status}</p>}
               {/* HP: geser ke samping. Laptop/tablet: semua jam terlihat tanpa perlu menggeser. */}
               <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 lg:grid lg:grid-cols-4">
                 {free.map((s) => (

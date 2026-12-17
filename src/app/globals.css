@@ -117,4 +117,11 @@ a {
   );
 }
 
+/* HP: halaman jadwal punya bilah pesan menempel di bawah; kaki halaman tidak boleh tertutup. */
+@media (width < 64rem) {
+  body:has([data-bottom-bar]) .site-footer {
+    padding-bottom: 9rem;
+  }
+}
+
 /* Gerak (geser, skala) dimatikan per elemen dengan varian motion-reduce:; perubahan warna tetap. */

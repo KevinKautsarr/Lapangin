@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Header } from "@/components/Header";
+import { Footer } from '@/components/Footer';
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <div id="konten" tabIndex={-1} className="flex flex-1 flex-col outline-none">
           {children}
         </div>
+        <Footer />
       </body>
     </html>
   );
