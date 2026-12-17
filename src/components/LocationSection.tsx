@@ -8,13 +8,16 @@ export function LocationSection() {
   return (
     <section id="lokasi" aria-labelledby="lokasi-title" className="mx-auto w-full max-w-6xl scroll-mt-6 px-4 pb-16 lg:pb-20">
       <div className="overflow-hidden rounded-[20px] border border-line bg-white shadow-card lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="relative aspect-[4/3] bg-slot-free sm:aspect-[16/9] lg:order-2 lg:aspect-auto lg:min-h-[440px]">
+        {/* Tinggi pasti (bukan aspect-ratio + absolute) supaya peta Google tidak terkunci di ukuran kecil saat dimuat. */}
+        <div className="relative h-[300px] bg-slot-free sm:h-[360px] lg:order-2 lg:h-auto lg:min-h-[440px]">
           <iframe
+            width="100%"
+            height="100%"
             src={mapEmbedUrl()}
             title="Peta lokasi Lapangin di Google Maps"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
-            className="absolute inset-0 size-full border-0"
+            className="block h-full w-full border-0 lg:absolute lg:inset-0"
             allowFullScreen
           />
         </div>
