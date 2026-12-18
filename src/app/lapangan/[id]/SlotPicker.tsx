@@ -49,7 +49,6 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, i
     bookable && initialHour !== null && (initialSel?.hours ?? 0) < initialHours
       ? {
           from: initialHour,
-          to: initialHour + initialHours,
           kept: initialSel?.hours ?? 0,
           past: slots.find((s) => s.hour === initialHour)?.status === 'lewat',
         }
@@ -166,12 +165,12 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, i
             <span>
               {missed.kept > 0 ? (
                 <>
-                  Jam {jamLabel(missed.from + missed.kept)}–{jamLabel(missed.to)} sudah dipesan orang, jadi baru{' '}
-                  <strong className="font-semibold">{missed.kept} jam</strong> yang terpilih. Tambah jam lain atau ganti tanggal.
+                  Jam {jamLabel(missed.from + missed.kept)} sudah dipesan orang, jadi baru{' '}
+                  <strong className="font-semibold">{missed.kept} jam</strong> yang terpilih. Lanjutkan, atau pilih jam dan tanggal lain.
                 </>
               ) : (
                 <>
-                  Jam <strong className="font-semibold">{jamLabel(missed.from)}–{jamLabel(missed.to)}</strong> di tanggal ini{' '}
+                  Jam <strong className="font-semibold">{jamLabel(missed.from)}</strong> di tanggal ini{' '}
                   {missed.past ? 'sudah lewat' : 'sudah dipesan orang'}. Pilih jam lain atau ganti tanggal.
                 </>
               )}

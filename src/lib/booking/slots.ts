@@ -52,10 +52,12 @@ export function nextSelection(slots: Slot[], sel: Selection | null, hour: number
   return { start: hour, hours: 1 };
 }
 
-/** Pilihan awal dari tautan (mis. "pesan lagi"): seluruh durasi bila kosong, kalau tidak 1 jam, atau tidak ada. */
+/** Pilihan awal dari tautan (mis. "pesan lagi"): jam berurutan terpanjang yang masih kosong, paling banyak `hours`. */
 export function initialSelection(slots: Slot[], hour: number, hours: number): Selection | null {
-  if (canExtend(slots, hour, hours)) return { start: hour, hours };
-  return nextSelection(slots, null, hour);
+  for (let h = hours; h >= 1; h--) {
+    if (canExtend(slots, hour, h)) return { start: hour, hours: h };
+  }
+  return null;
 }
 
 export function canExtend(slots: Slot[], startHour: number, hours: number): boolean {

@@ -35,6 +35,9 @@ describe('pilihan awal', () => {
   it('memilih seluruh durasi bila semua jam kosong', () => {
     expect(initialSelection(slots, 19, 2)).toEqual({ start: 19, hours: 2 });
   });
+  it('memilih jam berurutan terpanjang yang masih kosong', () => {
+    expect(initialSelection(slots, 19, 3)).toEqual({ start: 19, hours: 2 });
+  });
   it('turun ke 1 jam bila jam berikutnya terisi', () => {
     expect(initialSelection(slots, 20, 2)).toEqual({ start: 20, hours: 1 });
   });
