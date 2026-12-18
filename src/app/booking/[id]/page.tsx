@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft, CalendarDays, CalendarPlus, Clock, MapPin, Navigation, Repeat } from 'lucide-react';
+import { ArrowLeft, CalendarDays, CalendarPlus, Clock, MapPin, Navigation, Repeat, User } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
 import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
@@ -59,7 +59,8 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
   const onDuty = activeAddons(b.status, addons);
   // Rincian per jam hanya tampil bila cocok dengan bagian lapangan dari total (harga bisa berubah sejak booking).
   const showRows = rows.length > 0 && rows.reduce((s, r) => s + r.p, 0) === b.total_price - addonSum;
-  const isOwner = profile?.id === b.user_id;
+  // Booking manual dicatat atas nama pengelola, tapi pengelola bukan pemainnya.
+  const isOwner = profile?.id === b.user_id && (b.kind ?? 'online') === 'online';
   const now = await serverNow();
   const waiting = b.status === 'menunggu_bayar' && Date.parse(b.expires_at) > now;
   const upcoming = Date.parse(b.end_at) > now;
@@ -94,6 +95,7 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
 
       <section className={`${panel} mt-4`}>
         <dl className="divide-y divide-line">
+          {b.kind === 'manual' && b.label && <Row icon={User} label="Pelanggan" value={b.label} />}
           <Row icon={MapPin} label="Lapangan" value={b.courts?.name ?? '—'} />
           <Row icon={CalendarDays} label="Tanggal" value={formatTanggal(b.start_at)} />
           <Row icon={Clock} label="Jam" value={`${formatJam(b.start_at)}–${formatJam(b.end_at)} · ${hours} jam`} />
@@ -145,7 +147,7 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
             </p>
           </>
         )}
-        {b.status === 'lunas' && upcoming && (
+        {b.status === 'lunas' && isOwner && upcoming && (
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>

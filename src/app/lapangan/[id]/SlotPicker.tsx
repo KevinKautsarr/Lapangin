@@ -165,13 +165,13 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, i
             <span>
               {missed.kept > 0 ? (
                 <>
-                  Jam {jamLabel(missed.from + missed.kept)} sudah dipesan orang, jadi baru{' '}
+                  Jam {jamLabel(missed.from + missed.kept)} sudah terisi, jadi baru{' '}
                   <strong className="font-semibold">{missed.kept} jam</strong> yang terpilih. Lanjutkan, atau pilih jam dan tanggal lain.
                 </>
               ) : (
                 <>
                   Jam <strong className="font-semibold">{jamLabel(missed.from)}</strong> di tanggal ini{' '}
-                  {missed.past ? 'sudah lewat' : 'sudah dipesan orang'}. Pilih jam lain atau ganti tanggal.
+                  {missed.past ? 'sudah lewat' : 'sudah terisi'}. Pilih jam lain atau ganti tanggal.
                 </>
               )}
             </span>

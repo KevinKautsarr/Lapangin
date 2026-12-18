@@ -21,6 +21,10 @@ export interface Booking {
   expires_at: string;
   paid_at: string | null;
   created_at: string;
+  /** online = dipesan penyewa; manual dan tutup diisi pengelola lewat admin_fill_slot. */
+  kind?: 'online' | 'manual' | 'tutup';
+  /** Nama pelanggan (manual) atau alasan (tutup). */
+  label?: string | null;
 }
 
 export interface Profile {

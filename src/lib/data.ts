@@ -56,7 +56,8 @@ export async function getMyBookings(userId: string): Promise<BookingWithCourt[]>
     .order('start_at', { ascending: false })
     .limit(100);
   if (error) throw new Error('Gagal memuat booking');
-  return data as BookingWithCourt[];
+  // Booking manual dan jam tutup dicatat atas nama pengelola, tapi bukan booking pribadinya.
+  return (data as BookingWithCourt[]).filter((b) => (b.kind ?? 'online') === 'online');
 }
 
 /** Jadwal staf aktif pada satu tanggal WIB (tanpa nama), untuk menghitung ketersediaan tambahan. */

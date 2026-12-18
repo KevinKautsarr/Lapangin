@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { parseCourtForm } from '@/lib/court-form';
+import { parseSlotForm } from '@/lib/slot-form';
 import { parseServiceForm, parseStaffForm } from '@/lib/staff-form';
 
 export interface FormState {
@@ -75,6 +76,20 @@ export async function toggleStaff(formData: FormData): Promise<void> {
   const supabase = await createClient();
   await supabase.from('staff').update({ is_active: active }).eq('id', id);
   revalidatePath('/', 'layout');
+}
+
+/** Isi jam kosong dengan booking manual atau tutup jam. Aturan akhirnya ada di database. */
+export async function fillSlot(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = parseSlotForm(formData);
+  if ('error' in parsed) return { error: parsed.error };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc('admin_fill_slot', parsed.value);
+  if (error) {
+    if (error.code === 'PGRST202') return { error: 'Fitur ini menunggu pembaruan database.' };
+    return { error: error.code === 'P0001' ? `${error.message}.` : 'Gagal menyimpan. Coba lagi.' };
+  }
+  revalidatePath('/', 'layout');
+  return { ok: true };
 }
 
 export async function adminCancel(_: FormState, formData: FormData): Promise<FormState> {
