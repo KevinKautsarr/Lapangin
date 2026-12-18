@@ -156,7 +156,7 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
               <CalendarPlus className="size-4 text-primary-ink" aria-hidden />
               Masukkan ke kalender
             </h2>
-            <p className="mt-0.5 text-[13px] text-ink-soft">Ada pengingat 2 jam sebelum main.</p>
+            <p className="mt-0.5 text-[13px] text-ink-soft">Pilihan Apple / lainnya sudah berisi pengingat 2 jam sebelum main. Di Google, pengingat mengikuti pengaturan akunmu.</p>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <a href={googleCalendarUrl({ id: b.id, start_at: b.start_at, end_at: b.end_at, courtName: b.courts?.name ?? 'Lapangan' })} target="_blank" rel="noopener noreferrer" className={btnQuiet}>
                 Google Kalender
