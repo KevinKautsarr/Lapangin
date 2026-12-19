@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { signUpErrorMessage } from '@/lib/auth-errors';
+import { passwordErrorMessage, passwordProblem, signUpErrorMessage } from '@/lib/auth-errors';
 
 describe('signUpErrorMessage', () => {
   it('email sudah terdaftar', () => {
@@ -17,5 +17,18 @@ describe('signUpErrorMessage', () => {
   });
   it('lainnya', () => {
     expect(signUpErrorMessage(undefined)).toBe('Pendaftaran gagal. Coba lagi sebentar lagi.');
+  });
+});
+
+describe('kata sandi baru', () => {
+  it('minimal 8 karakter', () => {
+    expect(passwordProblem('1234567')).toBe('Kata sandi minimal 8 karakter.');
+    expect(passwordProblem('12345678')).toBeNull();
+  });
+  it('pesan untuk penolakan Supabase', () => {
+    expect(passwordErrorMessage('same_password')).toBe('Kata sandi baru harus berbeda dari yang lama.');
+    expect(passwordErrorMessage('weak_password')).toBe('Kata sandi terlalu lemah. Pakai minimal 8 karakter campuran huruf dan angka.');
+    expect(passwordErrorMessage('over_request_rate_limit')).toBe('Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.');
+    expect(passwordErrorMessage(undefined)).toBe('Kata sandi gagal disimpan. Coba lagi.');
   });
 });

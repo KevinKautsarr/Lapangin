@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { CalendarDays, ChevronRight, Clock, Moon, Sun, Timer } from 'lucide-react';
+import { CalendarDays, ChevronRight, CircleCheck, Clock, Moon, Sun, Timer } from 'lucide-react';
 import { getActiveCourts, getTakenSlots } from '@/lib/data';
 import { buildSlots } from '@/lib/booking/slots';
 import { addDays, defaultDate, wibDateString, wibHourToDate } from '@/lib/booking/time';
@@ -11,9 +11,12 @@ import { CourtLines } from '@/components/CourtLines';
 import { LocationSection } from '@/components/LocationSection';
 import { courtPhoto } from '@/lib/court-photos';
 
-export default function Beranda() {
+export default function Beranda({ searchParams }: PageProps<'/'>) {
   return (
     <main className="flex-1">
+      <Suspense fallback={null}>
+        <PasswordSaved searchParams={searchParams} />
+      </Suspense>
       <section className="relative overflow-hidden bg-primary-dark text-white">
         <CourtLines className="pointer-events-none absolute inset-x-0 -bottom-24 mx-auto h-[320px] w-[min(900px,180%)] -translate-x-0 text-white/[0.08] max-sm:left-1/2 max-sm:-translate-x-1/2" />
         <div className="relative mx-auto w-full max-w-6xl px-4 pt-6 pb-16 sm:pt-12 sm:pb-24 lg:pt-14 lg:pb-28 xl:flex xl:items-end xl:justify-between xl:gap-10">
@@ -44,6 +47,20 @@ export default function Beranda() {
 
       <LocationSection />
     </main>
+  );
+}
+
+/** Konfirmasi setelah membuat kata sandi baru dari tautan email. */
+async function PasswordSaved({ searchParams }: Pick<PageProps<'/'>, 'searchParams'>) {
+  const { sandi } = await searchParams;
+  if (sandi !== 'baru') return null;
+  return (
+    <div role="status" className="bg-slot-free text-slot-free-ink">
+      <p className="mx-auto flex w-full max-w-6xl items-start gap-2 px-4 py-3 text-sm font-semibold">
+        <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+        Kata sandi baru tersimpan. Kamu sudah masuk.
+      </p>
+    </div>
   );
 }
 

@@ -3,6 +3,7 @@
 import { useActionState, useRef } from 'react';
 import Link from 'next/link';
 import { CircleAlert, Loader2 } from 'lucide-react';
+import { PasswordField } from '@/components/PasswordField';
 import { btnPrimary, btnQuiet, field, label } from '@/components/styles';
 import { signIn, signUp, type AuthState } from './actions';
 
@@ -40,19 +41,19 @@ export function AuthForm({ mode, next, demo }: Props) {
           <label htmlFor="email" className={label}>Email</label>
           <input id="email" name="email" type="email" inputMode="email" autoComplete="email" required className={field} placeholder="nama@email.com" />
         </div>
-        <div>
-          <label htmlFor="password" className={label}>Kata sandi</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
-            minLength={mode === 'daftar' ? 8 : undefined}
-            required
-            className={field}
-          />
-          {mode === 'daftar' && <p className="mt-1.5 text-[13px] text-ink-mute">Minimal 8 karakter.</p>}
-        </div>
+        <PasswordField
+          name="password"
+          label="Kata sandi"
+          autoComplete={mode === 'masuk' ? 'current-password' : 'new-password'}
+          hint={mode === 'daftar' ? 'Minimal 8 karakter.' : undefined}
+          aside={
+            mode === 'masuk' && (
+              <Link href="/lupa-sandi" className="-my-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary-ink hover:underline">
+                Lupa kata sandi?
+              </Link>
+            )
+          }
+        />
 
         {state.error && (
           <p role="alert" className="flex items-start gap-2 rounded-xl bg-danger-bg px-3 py-2.5 text-sm font-medium text-danger">
