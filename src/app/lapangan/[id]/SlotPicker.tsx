@@ -4,6 +4,7 @@ import { useActionState, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Check, ChevronDown, CircleAlert, Loader2, Moon, Sun } from 'lucide-react';
+import { DateStrip } from '@/components/DateStrip';
 import { SERVICE_ICON } from '@/components/ServiceTag';
 import { PitchBackdrop } from '@/components/PitchBackdrop';
 import { SERVICE_LABEL, addonSubtotal, isAvailable, offers, rejectedKind } from '@/lib/booking/addons';
@@ -101,32 +102,7 @@ export function SlotPicker({ court, dates, tanggal, today, slots, initialHour, i
   return (
     <div className={`flex flex-1 flex-col ${serviceOffers.length > 0 ? 'pb-60' : 'pb-36'} lg:pb-0`}>
       <nav aria-label="Pilih tanggal" className="border-b border-line bg-white">
-        <ol className="mx-auto flex w-full max-w-6xl gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none]">
-          {dates.map((d) => {
-            const c = chipTanggal(d);
-            const active = d === tanggal;
-            return (
-              <li key={d}>
-                <Link
-                  href={`/lapangan/${court.id}?tanggal=${d}`}
-                  scroll={false}
-                  aria-current={active ? 'date' : undefined}
-                  className={`flex w-14 flex-col items-center rounded-xl border py-1.5 transition-colors ${
-                    active
-                      ? 'border-primary-dark bg-primary-dark text-white'
-                      : 'border-line bg-white text-ink hover:border-primary/50'
-                  }`}
-                >
-                  <span className={`text-xs font-semibold ${active ? 'text-white/75' : 'text-ink-mute'}`}>
-                    {d === today ? 'Hari ini' : c.hari}
-                  </span>
-                  <span className="tabular text-lg leading-tight font-extrabold">{c.tgl}</span>
-                  <span className={`text-[11px] font-medium ${active ? 'text-white/75' : 'text-ink-mute'}`}>{c.bln}</span>
-                </Link>
-              </li>
-            );
-          })}
-        </ol>
+        <DateStrip dates={dates} tanggal={tanggal} today={today} path={`/lapangan/${court.id}`} className="mx-auto w-full max-w-6xl px-4 py-3" />
       </nav>
 
       {/* Laptop: jadwal di kiri, ringkasan pesanan menempel di kanan. HP: ringkasan jadi bilah bawah. */}
