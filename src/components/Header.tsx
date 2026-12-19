@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { CalendarCheck, LayoutDashboard, LogIn, LogOut } from 'lucide-react';
+import { CalendarCheck, LayoutDashboard, LogIn, LogOut, UserRound } from 'lucide-react';
 import { getCurrentProfile } from '@/lib/supabase/server';
 import { signOut } from '@/app/(auth)/actions';
 import { CourtMark } from './CourtMark';
@@ -43,12 +43,19 @@ async function HeaderNav() {
         </Link>
       )}
       {profile ? (
-        <form action={signOut}>
-          <button className={navLink} aria-label="Keluar">
-            <LogOut className="size-[18px]" aria-hidden />
-            <span className="hidden sm:inline">Keluar</span>
-          </button>
-        </form>
+        <>
+          <Link href="/profil" className={navLink} aria-label="Profil">
+            <UserRound className="size-[18px]" aria-hidden />
+            <span className="hidden sm:inline">Profil</span>
+          </Link>
+          {/* HP: tombol keluar ada di halaman profil. */}
+          <form action={signOut} className="hidden sm:block">
+            <button className={navLink}>
+              <LogOut className="size-[18px]" aria-hidden />
+              <span>Keluar</span>
+            </button>
+          </form>
+        </>
       ) : (
         <Link href="/masuk" className={navLink}>
           <LogIn className="size-[18px]" aria-hidden />

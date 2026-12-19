@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 
-const PROTECTED = ['/booking-saya', '/booking/', '/pengelola'];
+const PROTECTED = ['/booking-saya', '/booking/', '/pengelola', '/profil'];
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
