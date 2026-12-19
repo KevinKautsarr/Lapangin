@@ -25,6 +25,8 @@ export interface Booking {
   kind?: 'online' | 'manual' | 'tutup';
   /** Nama pelanggan (manual) atau alasan (tutup). */
   label?: string | null;
+  /** Jam mulai sebelum dipindah; terisi berarti sudah pernah pindah jadwal. */
+  rescheduled_from?: string | null;
 }
 
 export interface Profile {

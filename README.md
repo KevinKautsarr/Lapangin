@@ -9,10 +9,11 @@ Web booking lapangan futsal: lihat jam kosong, pesan 1–3 jam, bayar (simulasi)
 **Pengunjung**: lihat lapangan, harga siang/malam, dan jam kosong per tanggal tanpa login.
 
 **Penyewa**
-- Daftar dan masuk dengan email
+- Daftar dan masuk dengan email, lupa kata sandi lewat tautan email, ubah nama dan kata sandi di Profil
 - Pilih 1–3 jam berurutan: ketuk jam mulai, lalu jam terakhir
 - Tambahan opsional: wasit dan/atau fotografer per jam; sistem menugaskan staf yang kosong, nama petugas tampil di detail booking
 - Slot ditahan 15 menit dengan hitung mundur; bayar (simulasi) atau batalkan
+- Pindah jadwal booking lunas: satu kali, paling lambat 3 jam sebelum main, ke jam dengan harga yang sama
 - Riwayat di "Booking saya"
 
 **Pengelola**
@@ -43,8 +44,9 @@ Next.js 16 (App Router, Cache Components) · TypeScript · Tailwind CSS v4 · Su
    npx supabase link --project-ref <project-ref>
    npx supabase db push --remote
    ```
-5. Isi data contoh dan akun demo: `npm run reset-demo`
-6. `npm run dev`, lalu buka http://localhost:3000
+5. Supaya tautan lupa kata sandi berfungsi, tambahkan `http://localhost:3000/**` di **Authentication → URL Configuration → Redirect URLs** (dan alamat situsmu bila di-deploy).
+6. Isi data contoh dan akun demo: `npm run reset-demo`
+7. `npm run dev`, lalu buka http://localhost:3000
 
 ## Tes
 

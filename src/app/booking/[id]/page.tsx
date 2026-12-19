@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowLeft, CalendarDays, CalendarPlus, Clock, MapPin, Navigation, Repeat, User } from 'lucide-react';
+import { ArrowLeft, CalendarClock, CalendarDays, CalendarPlus, CircleCheck, Clock, History, MapPin, Navigation, Repeat, User } from 'lucide-react';
 import { expireStale, getBooking, sortAddons } from '@/lib/data';
 import { SERVICE_LABEL, activeAddons } from '@/lib/booking/addons';
 import { SERVICE_ICON } from '@/components/ServiceTag';
@@ -9,6 +9,7 @@ import { getCurrentProfile } from '@/lib/supabase/server';
 import { serverNow } from '@/lib/clock';
 import { pricePerHour } from '@/lib/booking/pricing';
 import { wibDateString, wibHour, wibHourToDate } from '@/lib/booking/time';
+import { RESCHEDULE_HOURS_BEFORE, canReschedule } from '@/lib/booking/reschedule';
 import { repeatDate, repeatHref } from '@/lib/booking/repeat';
 import { googleCalendarUrl } from '@/lib/calendar';
 import { formatJam, formatRupiah, formatTanggal, jamLabel } from '@/lib/format';
@@ -31,9 +32,9 @@ export default function BookingPage(props: PageProps<'/booking/[id]'>) {
   );
 }
 
-async function Detail({ params }: PageProps<'/booking/[id]'>) {
+async function Detail({ params, searchParams }: PageProps<'/booking/[id]'>) {
   await connection();
-  const { id } = await params;
+  const [{ id }, { pindah }] = await Promise.all([params, searchParams]);
   await expireStale();
   const [b, profile] = await Promise.all([getBooking(id), getCurrentProfile()]);
 
@@ -93,12 +94,22 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
         </div>
       )}
 
+      {pindah === '1' && b.rescheduled_from && (
+        <p role="status" className="mt-4 flex items-start gap-2 rounded-[14px] bg-slot-free px-4 py-3 text-sm font-semibold text-slot-free-ink">
+          <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+          Jadwal sudah dipindah. Kalau sudah dimasukkan ke kalender, tambahkan lagi dengan jam yang baru.
+        </p>
+      )}
+
       <section className={`${panel} mt-4`}>
         <dl className="divide-y divide-line">
           {b.kind === 'manual' && b.label && <Row icon={User} label="Pelanggan" value={b.label} />}
           <Row icon={MapPin} label="Lapangan" value={b.courts?.name ?? '—'} />
           <Row icon={CalendarDays} label="Tanggal" value={formatTanggal(b.start_at)} />
           <Row icon={Clock} label="Jam" value={`${formatJam(b.start_at)}–${formatJam(b.end_at)} · ${hours} jam`} />
+          {b.rescheduled_from && (
+            <Row icon={History} label="Dipindah" value={`Dari ${formatTanggal(b.rescheduled_from)}, ${formatJam(b.rescheduled_from)}`} />
+          )}
         </dl>
         <div className="border-t border-line px-4 py-4">
           {(showRows || addons.length > 0) && (
@@ -151,6 +162,17 @@ async function Detail({ params }: PageProps<'/booking/[id]'>) {
           <p className="rounded-[14px] bg-slot-free px-4 py-3 text-sm font-medium text-slot-free-ink">
             Sampai ketemu di lapangan! Tunjukkan halaman ini ke petugas saat datang.
           </p>
+        )}
+        {isOwner && canReschedule(b, now) && (
+          <div className="mt-3">
+            <Link href={`/booking/${b.id}/pindah`} className={`${btnQuiet} w-full`}>
+              <CalendarClock className="size-4 text-primary-ink" aria-hidden />
+              Pindah jadwal
+            </Link>
+            <p className="mt-1.5 text-center text-[13px] text-ink-mute">
+              Gratis, satu kali, paling lambat {RESCHEDULE_HOURS_BEFORE} jam sebelum main.
+            </p>
+          </div>
         )}
         {b.status === 'lunas' && isOwner && upcoming && (
           <section aria-labelledby="kalender-title" className="mt-3 rounded-[14px] border border-line bg-white p-4">
