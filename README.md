@@ -6,7 +6,7 @@ Web booking lapangan futsal: lihat jam kosong, pesan 1–3 jam, bayar (simulasi)
 
 ## Fitur
 
-**Pengunjung**: lihat lapangan, harga siang/malam, dan jam kosong per tanggal tanpa login.
+**Pengunjung**: lihat lapangan, galeri fasilitas, harga siang/malam, dan jam kosong per tanggal tanpa login.
 
 **Penyewa**
 - Daftar dan masuk dengan email, lupa kata sandi lewat tautan email, ubah nama dan kata sandi di Profil
@@ -59,7 +59,7 @@ npm run test:db   # aturan booking dan keamanan, langsung ke Supabase
 
 ## Foto
 
-Foto di `public/courts/` (lapangan A, B, C) dan `assets/og-ball.jpg` (gambar pratinjau link) adalah foto ilustrasi, bukan lapangan sungguhan. Lapangan yang ditambah pengelola tampil tanpa foto. Pemetaan foto ke lapangan ada di `src/lib/court-photos.ts`.
+Foto di `public/courts/` (lapangan A, B, C), `public/fasilitas/` (dibuat dengan AI), dan `assets/og-ball.jpg` (gambar pratinjau link) adalah foto ilustrasi, bukan lapangan sungguhan. Lapangan yang ditambah pengelola tampil tanpa foto. Pemetaan foto ke lapangan ada di `src/lib/court-photos.ts`.
 
 ## Data demo
 
